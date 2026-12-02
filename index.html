@@ -190,6 +190,11 @@ ul.obj li{margin-bottom:6px}
 <h2>Join the class</h2>
 <p class="lede" id="lv-status" style="margin-top:10px">Connecting to the class…</p>
 <div class="btns"><button class="btn ghost" data-act="teacher" id="lv-auth" hidden>Instructor sign-in</button><span class="ql mute" id="lv-who" style="align-self:center"></span></div>
+<div class="panel" id="lv-code" hidden>
+<label class="q" for="lv-codein"><span class="ql"><b>Class code</b> (your tutor will give you this)</span><input id="lv-codein" class="lv-name" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="e.g. T03" style="text-transform:uppercase"></label>
+<div class="btns"><button class="btn go" data-act="join">Join class</button><button class="btn ghost" data-act="newcode" id="lv-newcode" hidden>Make a new code</button><button class="btn ghost" data-act="copylink" id="lv-copylink" hidden>Copy student link for this class</button></div>
+<p class="ql" id="lv-codemsg" style="margin:0"></p>
+</div>
 <div class="grid2" style="margin-top:18px">
 <div class="panel" id="lv-student">
 <h3 style="margin-top:0">1. Who are you?</h3>
@@ -208,7 +213,7 @@ ul.obj li{margin-bottom:6px}
 </div>
 <div class="panel" id="lv-teach" hidden>
 <h3 style="margin-top:0">Instructor controls</h3>
-<p class="ql">Students' cards flip on their own screens when you move the phase on. Undrawn cards stay face down here, so this panel is safe to project. Students only see their own card and answers.</p>
+<p class="ql">Students' cards flip on their own screens when you move the phase on. Undrawn cards stay face down here, so this panel is safe to project. Everything here applies to this class code only. Students only see their own card and answers.</p>
 <div class="btns seg" id="lv-phase"><button class="btn ghost" data-phase="0">1. Draw cards</button><button class="btn ghost" data-phase="1">2. Six months later…</button><button class="btn ghost" data-phase="2">3. Reveal all-nighters</button></div>
 <div class="btns"><button class="btn ghost" data-act="copycsv">Copy results as CSV</button><button class="btn ghost" data-act="reset" id="lv-reset">Reset session</button></div>
 <h3>Cards drawn <span id="lv-n" class="mute"></span></h3>
@@ -492,11 +497,15 @@ const DN=['Cohort, use RR','Case-control, use OR','RCT, use RR'];
 $('#pc').innerHTML=CH.map(([s,k],i)=>mcq('ch'+i,`${i+1}. ${s}`,DN,k,['Starts with exposure, follows forward: cohort, RR.','Selected by outcome: case-control, OR.','Random assignment, followed forward: RCT, RR.'][k])).join('');
 
 /* ---------- live class (shared db) ---------- */
-const L={db:null,me:null,edit:false,phase:0,cards:{},subs:{},mine:null,team:'A',name:'',touched:false,last:-1};
+const L={code:'',user:null,db:null,me:null,edit:false,phase:0,cards:{},subs:{},mine:null,team:'A',name:'',touched:false,last:-1};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PH=['drawing cards','outcomes revealed','all-nighters revealed'];
 let subQ=Promise.resolve();
-function liveErr(e){const c=e?.code||'';const m=c==='permission-denied'?'That action is not allowed. (Only the instructor can change phases or see results.)':c==='auth/operation-not-allowed'?'Sign-in is not enabled in Firebase yet: turn on Anonymous and Google sign-in (see README).':c==='auth/unauthorized-domain'?'This website address is not on Firebase\'s authorised domains list (see README).':c==='auth/popup-closed-by-user'?'Sign-in window was closed.':'Live class problem: '+(e?.message||c||e);$('#lv-subst').textContent=m;$('#lv-say').textContent=m}
+function liveErr(e){const c=e?.code||'';const m=c==='permission-denied'?'That action is not allowed. (Only the instructor can change phases or see results.)':c==='auth/configuration-not-found'?'Firebase Authentication is not switched on yet: in the Firebase console open Build, Authentication, click Get started, then enable Anonymous and Google sign-in.':c==='auth/operation-not-allowed'?'Sign-in is not enabled in Firebase yet: turn on Anonymous and Google sign-in (see README).':c==='auth/unauthorized-domain'?'This website address is not on Firebase\'s authorised domains list (see README).':c==='auth/popup-closed-by-user'?'Sign-in window was closed.':'Live class problem: '+(e?.message||c||e);$('#lv-subst').textContent=m;$('#lv-say').textContent=m}
+const CP=()=>'classes/'+L.code+'/';
+const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);
+try{L.code=cleanCode(new URLSearchParams(location.search).get('class'))||cleanCode(localStorage.getItem('outbreak-class'))}catch(e){}
+if(L.code.length<2)L.code='';
 const myCards=()=>Object.keys(L.cards).filter(k=>L.cards[k]===L.me).map(Number).sort((a,b)=>a-b);
 /* ===== FIREBASE SETUP: paste your project's config here (see README) ===== */
 const FIREBASE_CONFIG={
@@ -505,7 +514,7 @@ const FIREBASE_CONFIG={
   projectId: "gea1000n-mfs-outbreak-game",
   appId: "1:613839576660:web:c11d229aa3b914b13cd7c1"
 };
-const TEACHER_EMAILS=["uspyl.loo@gmail.com"]; // must match the list in firestore.rules
+const TEACHER_EMAILS=["uspyl.loo@gmail.com","cwc853@gmail.com","joetandayang@gmail.com","jleongy@gmail.com","kyeonghi.baek@gmail.com","statslow25@gmail.com","philip.m.johns@gmail.com","praynal@gmail.com"]; // must match the list in firestore.rules
 /* ======================================================================== */
 const FB='https://www.gstatic.com/firebasejs/10.12.2/';
 let FA=null,unsubs=[];
@@ -520,23 +529,31 @@ async function live(){
  $('#lv-name').addEventListener('input',()=>{L.touched=true});
  A.onAuthStateChanged(auth,u=>{if(!u){A.signInAnonymously(auth).catch(liveErr);return}startLive(u)});
 }
-function startLive(u){unsubs.forEach(f=>f());unsubs=[];
+function startLive(u){L.user=u;
  L.me=u.uid;L.edit=!u.isAnonymous&&TEACHER_EMAILS.map(e=>e.toLowerCase()).includes((u.email||'').toLowerCase());
- L.cards={};L.subs={};L.mine=null;L.touched=false;L.last=-1;
  $('#lv-auth').hidden=false;$('#lv-auth').textContent=u.isAnonymous?'Instructor sign-in':'Sign out';
  $('#lv-who').textContent=u.isAnonymous?'':(L.edit?'Signed in as instructor ('+u.email+').':'Signed in as '+u.email+', which is not on the instructor list in this page.');
- $('#lv-student').hidden=false;$$('.live-only').forEach(e=>e.hidden=false);$('#lv-teach').hidden=!L.edit;$('#lv-subs').hidden=!L.edit;
+ $('#lv-code').hidden=false;$('#lv-newcode').hidden=!L.edit;$('#lv-copylink').hidden=!L.edit;
+ joinClass()}
+function joinClass(){unsubs.forEach(f=>f());unsubs=[];
+ L.cards={};L.subs={};L.mine=null;L.touched=false;L.last=-1;L.name='';L.team='A';$('#lv-name').value='';
+ $('#lv-codein').value=L.code;
+ const on=!!(L.me&&L.code);
+ $('#lv-student').hidden=!on;$$('.live-only').forEach(e=>e.hidden=!on);$('#lv-teach').hidden=!(on&&L.edit);$('#lv-subs').hidden=!(on&&L.edit);$('#lv-copylink').hidden=!(on&&L.edit);
+ $('#lv-codemsg').textContent=L.code?'You are in class '+L.code+'.':(L.edit?'Type a code for your tutorial group (e.g. T03), or make a new one, then share it with your students.':'Type the class code your tutor gave you, then press Join class.');
+ $('#mine').hidden=true;
+ if(!on){$('#lv-status').textContent=L.me?'Enter your class code to join.':'Connecting to the class…';return}
  const db=L.db,tm=setTimeout(()=>{$('#lv-status').textContent='Still trying to reach the class. Check your connection.'},10000);
- unsubs.push(db.doc('session/state').onSnapshot(s=>{clearTimeout(tm);L.phase=(s.exists&&+s.data().phase)||0;liveDraw()},liveErr));
- unsubs.push(db.collection('cards').onSnapshot(s=>{clearTimeout(tm);L.cards={};s.docs.forEach(d=>{const v=d.data();if(v&&v.by)L.cards[d.id]=v.by});liveDraw()},liveErr));
+ unsubs.push(db.doc(CP()+'session/state').onSnapshot(s=>{clearTimeout(tm);L.phase=(s.exists&&+s.data().phase)||0;liveDraw()},liveErr));
+ unsubs.push(db.collection(CP()+'cards').onSnapshot(s=>{clearTimeout(tm);L.cards={};s.docs.forEach(d=>{const v=d.data();if(v&&v.by)L.cards[d.id]=v.by});liveDraw()},liveErr));
  const onSubs=list=>{L.subs={};list.forEach(([id,d])=>{L.subs[id]=d});if(L.subs[L.me]){L.mine=L.subs[L.me];if(!L.touched){L.name=L.mine.name||'';L.team=L.mine.team||'A';$('#lv-name').value=L.name}}liveDraw();drawBoard()};
- if(L.edit)unsubs.push(db.collection('subs').onSnapshot(s=>onSubs(s.docs.map(d=>[d.id,d.data()])),liveErr));
- else unsubs.push(db.doc('subs/'+L.me).onSnapshot(s=>onSubs(s.exists?[[L.me,s.data()]]:[]),liveErr));
+ if(L.edit)unsubs.push(db.collection(CP()+'subs').onSnapshot(s=>onSubs(s.docs.map(d=>[d.id,d.data()])),liveErr));
+ else unsubs.push(db.doc(CP()+'subs/'+L.me).onSnapshot(s=>onSubs(s.exists?[[L.me,s.data()]]:[]),liveErr));
  liveDraw()}
 async function teacherAuth(){if(!FA)return;const {A,auth}=FA;try{if(auth.currentUser&&!auth.currentUser.isAnonymous)await A.signOut(auth);else await A.signInWithPopup(auth,new A.GoogleAuthProvider())}catch(e){liveErr(e)}}
 function writeSub(patch){const b=L.mine?JSON.parse(JSON.stringify(L.mine)):{};
  const doc={...b,name:L.name,team:L.team,q:{...(b.q||{}),...(patch.q||{})},m:{...(b.m||{}),...picks},at:Date.now()};L.mine=doc;
- subQ=subQ.then(()=>L.db.doc('subs/'+L.me).set(doc)).then(()=>{$('#lv-subst').textContent='Saved to class at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}).catch(liveErr);return subQ}
+ subQ=subQ.then(()=>L.db.doc(CP()+'subs/'+L.me).set(doc)).then(()=>{$('#lv-subst').textContent='Saved to class at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}).catch(liveErr);return subQ}
 function saveName(){const n=$('#lv-name').value.trim().slice(0,40);if(!n){$('#lv-say').textContent='Type your name first.';return}L.name=n;L.touched=true;writeSub({});$('#lv-say').textContent='Saved. Now draw your card.'}
 function submit(ids,btn){if(!L.db)return;if(!L.name){location.hash='live';$('#lv-say').textContent='Add your name and press Save, then submit again.';return}
  const q={};ids.forEach(id=>{const items=QS[id];const v=items.map((it,i)=>$('#'+id+'-'+i).value.trim().slice(0,24));if(!v.some(Boolean))return;if(btn.dataset.sub)check(id,false);q[id]={v,ok:items.every((it,i)=>evalQ(it,v[i])==='ok'),shown:shownSet.has(id)}});
@@ -546,16 +563,23 @@ async function drawCard(){if(!L.name){$('#lv-say').textContent='Add your name an
  for(let i=free.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
  if(!free.length){$('#lv-say').textContent='All 36 cards have been drawn.';return}
  $('#lv-draw').disabled=true;$('#lv-say').textContent='Shuffling…';let msg='';
- try{for(const n of free.slice(0,8)){try{await L.db.doc('cards/'+n).set({by:L.me,at:Date.now()})}catch(e){if(e?.code==='permission-denied')continue;throw e}
+ try{for(const n of free.slice(0,8)){try{await L.db.doc(CP()+'cards/'+n).set({by:L.me,at:Date.now()})}catch(e){if(e?.code==='permission-denied')continue;throw e}
   L.cards[n]=L.me;liveDraw();return}
   msg='Lots of people drawing at once. Try again.'}catch(e){liveErr(e)}finally{liveDraw();if(msg)$('#lv-say').textContent=msg}}
+function setCode(c){L.code=c;try{localStorage.setItem('outbreak-class',c)}catch(e){}
+ try{const u=new URL(location.href);u.searchParams.set('class',c);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+ joinClass()}
 let resetArm=0;
 async function liveAct(a,t){if(!a||!L.db)return;if(a==='teacher')return teacherAuth();
+ if(a==='join'){const c=cleanCode($('#lv-codein').value);if(c.length<2){$('#lv-codemsg').textContent='Class codes are 2 to 12 letters or numbers.';return}setCode(c);return}
+ if(a==='newcode'){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];setCode(c);return}
+ if(a==='copylink'){const u=location.origin+location.pathname+'?class='+encodeURIComponent(L.code)+'#live';try{await navigator.clipboard.writeText(u);t.textContent='Link copied'}catch(e){t.textContent=u}setTimeout(()=>{t.textContent='Copy student link for this class'},2500);return}
+ if(!L.code)return;
  if(a==='savename')saveName();if(a==='draw')drawCard();
- if(a==='putback'){const m=myCards();if(m.length){await L.db.doc('cards/'+m[m.length-1]).delete().catch(liveErr);delete L.cards[m[m.length-1]];liveDraw()}}
+ if(a==='putback'){const m=myCards();if(m.length){await L.db.doc(CP()+'cards/'+m[m.length-1]).delete().catch(liveErr);delete L.cards[m[m.length-1]];liveDraw()}}
  if(a==='suball')submit(Object.keys(QS),t);
- if(a==='reset'){if(Date.now()-resetArm>5000){resetArm=Date.now();t.textContent='Click again to erase all cards and submissions';setTimeout(()=>{t.textContent='Reset session'},5000);return}
-  resetArm=0;t.textContent='Erasing…';try{for(const k of Object.keys(L.cards))await L.db.doc('cards/'+k).delete();for(const k of Object.keys(L.subs))await L.db.doc('subs/'+k).delete();await L.db.doc('session/state').set({phase:0})}catch(e){liveErr(e)}t.textContent='Reset session'}
+ if(a==='reset'){if(Date.now()-resetArm>5000){resetArm=Date.now();t.textContent='Click again to erase class '+L.code;setTimeout(()=>{t.textContent='Reset session'},5000);return}
+  resetArm=0;t.textContent='Erasing…';try{for(const k of Object.keys(L.cards))await L.db.doc(CP()+'cards/'+k).delete();for(const k of Object.keys(L.subs))await L.db.doc(CP()+'subs/'+k).delete();await L.db.doc(CP()+'session/state').set({phase:0})}catch(e){liveErr(e)}t.textContent='Reset session'}
  if(a==='copycsv'){const rows=[['name','team','cards',...COLS.map(c=>c[1]),'multiple choice']].concat(subRows().map(r=>[r.name,r.team,r.cards,...r.cells.map(c=>c?(c.shown?'used show answers':c.ok?'correct':'incorrect')+' ('+c.v.join(' ; ')+')':''),r.mc]));
   const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
   try{await navigator.clipboard.writeText(csv);t.textContent='Copied'}catch(e){t.textContent='Copy blocked by browser'}setTimeout(()=>{t.textContent='Copy results as CSV'},1800)}}
@@ -563,8 +587,8 @@ const COLS=[['c1','Part 1'],['cc','Part 2'],['s4a','Stratum yes'],['s4b','Stratu
 function subRows(){return Object.entries(L.subs).filter(([,u])=>u&&u.name).map(([id,u])=>{const cs=Object.keys(L.cards).filter(k=>L.cards[k]===id).join(' ');const q=u.q||{};
  const cells=COLS.map(([k])=>{const c=q[k==='cc'?'cc'+(u.team||'A'):k];return c&&Array.isArray(c.v)?{ok:!!c.ok&&!c.shown,shown:!!c.shown,v:c.v.map(String)}:null});
  const m=u.m||{},ans=Object.keys(m).filter(k=>MC[k]);return {name:String(u.name),team:String(u.team||''),cards:cs,cells,mc:ans.length?ans.filter(k=>m[k]===MC[k].ok).length+' / '+ans.length:''}}).sort((a,b)=>a.name.localeCompare(b.name))}
-function liveDraw(){if(!L.db)return;const mine=myCards(),n=Object.keys(L.cards).length,ps=mine.map(i=>P[i-1]);
- $('#lv-status').textContent=`Live: ${n} of 36 cards drawn, ${PH[L.phase]}.`;
+function liveDraw(){if(!L.db||!L.code||!L.me)return;const mine=myCards(),n=Object.keys(L.cards).length,ps=mine.map(i=>P[i-1]);
+ $('#lv-status').textContent=`Class ${L.code}: ${n} of 36 cards drawn, ${PH[L.phase]}.`;
  $('#lv-team').innerHTML=Object.keys(T).map(k=>`<button class="btn ghost" data-lteam="${k}" aria-pressed="${L.team===k}">Team ${k}</button>`).join('');
  const flip=L.last===0&&L.phase>=1;
  $('#lv-mycards').innerHTML=ps.map((p,i)=>card(p,{rev:L.phase>=1&&!flip,night:L.phase>=2},i)).join('');
@@ -594,12 +618,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(d.check)check(d.check,false);if(d.show)check(d.show,true);
  if(d.mcq)pick(d.mcq,+d.k,t);
  if(d.team){team=d.team;draw2();save()}
- if(d.sub)submit([d.sub],t);if(d.phase!==undefined&&L.db)L.db.doc('session/state').set({phase:+d.phase}).catch(liveErr);if(d.lteam){L.team=d.lteam;liveDraw();if(L.mine)writeSub({})}
+ if(d.sub)submit([d.sub],t);if(d.phase!==undefined&&L.db&&L.code)L.db.doc(CP()+'session/state').set({phase:+d.phase}).catch(liveErr);if(d.lteam){L.team=d.lteam;liveDraw();if(L.mine)writeSub({})}
  const a=d.act;if(a==='enrol'){st1=1;draw1();save()}if(a==='reveal')reveal1();if(a==='reset1'){st1=0;draw1();save()}
  if(a==='fillboard'){Object.keys(T).forEach(k=>board[k]=1);drawBoard();save()}
  if(a==='strat'){st4=1;draw4();save()}if(a==='reset4'){st4=0;draw4();save()}
  liveAct(a,t);});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lv-name')saveName();if(e.key==='Enter'&&e.target.matches('.q input')){check(e.target.closest('.qset').id,false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lv-codein')liveAct('join',e.target);if(e.key==='Enter'&&e.target.id==='lv-name')saveName();if(e.key==='Enter'&&e.target.matches('.q input')){check(e.target.closest('.qset').id,false)}});
 $('#nc').addEventListener('input',upd3);$('#pv').addEventListener('input',upd4);
 window.addEventListener('hashchange',route);
 const snap=()=>({st1,st4,team,board:{...board},solved:[...solved]});

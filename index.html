@@ -154,7 +154,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <body>
 <header class="band top"><div class="wrap">
 <div><h1>The Outbreak at Campus Café</h1>
-<p>A cohort vs case-control game. 36 students, one mystery illness, two study designs: which measure of association survives each one?</p></div>
+<p>A cohort vs case-control game. <span class="vN">36</span> students, one mystery illness, two study designs: which measure of association survives each one?</p></div>
 <div class="side"><div class="score" id="score">Solved 0</div><div class="pill" id="mine" hidden></div></div>
 </div></header>
 <nav aria-label="Game steps"><div class="wrap" id="nav"></div></nav>
@@ -218,7 +218,10 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div class="panel" id="lv-teach" hidden>
 <h3 style="margin-top:0">Instructor controls</h3>
 <p class="ql">Students' cards flip on their own screens when you move the phase on. Undrawn cards stay face down here, so this panel is safe to project. Everything here applies to this class code only. Students only see their own card and answers.</p>
-<div class="btns seg" id="lv-phase"><button class="btn ghost" data-phase="0">1. Draw cards</button><button class="btn ghost" data-phase="1">2. Six months later…</button><button class="btn ghost" data-phase="2">3. Reveal all-nighters</button></div>
+<div class="btns seg" id="lv-phase"><button class="btn ghost" data-act="cctoggle" id="lv-ccbtn" style="order:9">Reveal Part 2 tables</button><button class="btn ghost" data-phase="0">1. Draw cards</button><button class="btn ghost" data-phase="1">2. Six months later…</button><button class="btn ghost" data-phase="2">3. Reveal all-nighters</button></div>
+<p class="ql" style="margin:14px 0 0"><b>Class size</b> (cards in the deck, 16 to 80)</p>
+<div class="btns"><input id="lv-size" type="number" min="16" max="80" inputmode="numeric" style="width:96px;font:600 16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn ghost" data-act="setsize" id="lv-setsize">Set class size</button></div>
+<p class="ql mute" id="lv-sizemsg" style="margin:0"></p>
 <p class="ql" style="margin:14px 0 0"><b>Tabs open to students</b> (tap to open or lock)</p>
 <div class="btns seg" id="lv-tabs"></div>
 <div class="btns"><button class="btn ghost" data-act="copycsv">Copy results as CSV</button><button class="btn ghost" data-act="reset" id="lv-reset">Reset session</button></div>
@@ -250,30 +253,39 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <details><summary>Facilitator notes (15 min)</summary><ul>
 <li>Say out loud: "We enrolled you based on your exposure, before we knew who'd get sick. That's a cohort study."</li>
 <li>Dim the lights before pressing "Six months later…". If you are also running physical cards, the table should match the class count.</li>
-<li>Point out that RR (1.40) and OR (1.67) are both legitimate here but are not the same number.</li></ul></details>
+<li>Point out that RR (<span class="vRR">1.40</span>) and OR (<span class="vOR">1.67</span>) are both legitimate here but are not the same number.</li></ul></details>
 <div class="next"><a class="btn ghost" href="#briefing">Back</a><a class="btn go" href="#case-control">Part 2: case-control</a></div>
 </div></section>
 
 <!-- PART 2 -->
 <section id="case-control" class="band"><div class="wrap">
 <h2>Part 2: Round up the cases</h2>
-<p class="lede" style="margin-top:10px">No time to follow a cohort. Instead we go to the campus clinic, find everyone who <b>already has MFS</b> (cases), add a comparison group of healthy students (controls), and look <b>backward</b> at who drank. Each team enrols a different number of controls.</p>
+<p class="lede" style="margin-top:10px">No time to follow a cohort. Instead we go to the campus clinic and pull the records of <b>40 students who already have MFS</b> (cases), add a comparison group of healthy students (controls), and look <b>backward</b> at who drank. Each team enrols a different number of controls.</p>
 <div class="btns" role="group" aria-label="Choose team" id="teams"></div>
-<p class="say" id="say2"></p>
-<div class="deck still" id="d2"></div>
 <div class="grid2">
-<div><h3>Team table: cases vs controls</h3><div id="t2"></div><p class="mute" style="font-size:14px;margin-top:8px">The column totals (blue) were <b>fixed by you</b>, the researcher. They are not natural proportions of disease.</p></div>
-<div><h3>Calculate</h3><div id="q2"></div></div>
+<div class="panel">
+<h3 style="margin-top:0">Your team's case file</h3>
+<p id="say2"></p>
+<div class="btns"><button class="btn go" data-act="csv">Download case file (.csv)</button></div>
+<p class="ql mute" id="csvmsg" style="margin:0 0 10px"></p>
+<div class="scroll"><table id="prev2"></table></div>
+<p class="ql mute" id="prevn" style="margin-top:8px"></p>
 </div>
+<div><h3 style="margin-top:0">Team 2×2 table: cases vs controls</h3><div id="t2"></div><p class="mute" style="font-size:14px;margin-top:8px">The column totals (blue) were <b>fixed by you</b>, the researcher. They are not natural proportions of disease.</p>
+<div class="tbar" id="cc-bar" hidden><span id="cc-bartxt"></span><button class="btn ghost" data-act="cctoggle" id="cc-btn"></button></div></div>
+</div>
+<h3>Build your table and calculate</h3>
+<p class="ql">Open the file in Excel or Google Sheets and count. Use a pivot table, COUNTIFS or a filter. Ignore the columns you don't need.</p>
+<div id="q2"></div>
 <h3>Class board</h3>
 <div class="scroll"><table class="board" id="board"></table></div>
 <div class="btns"><button class="btn ghost" data-act="fillboard">Fill in all teams</button></div>
 <div class="panel" style="margin-top:12px"><b>Discussion:</b> Team A and Team C enrolled very different numbers of controls. Why is their odds ratio exactly the same, while their "relative risks" aren't? Struggle with it for a minute, then go to Part 3.</div>
 <div id="m2"></div>
 <details><summary>Facilitator notes (15 min)</summary><ul>
-<li>Controls keep the pool's 9 : 15 (= 3 : 5) exposed-to-unexposed ratio, so every team gets OR = 5/3 exactly.</li>
-<li>Teams are labelled by number of controls (8, 16, 24) rather than case:control ratios, since there are 12 cases.</li>
-<li>Key line: 6/9 is a proportion within <i>this sample</i>, not anyone's risk of MFS.</li></ul></details>
+<li>Every team has the same 40 cases (20 drank, 20 did not). Controls are 1:1, 1:2 or 1:3 (40, 80, 120), always 3 drank : 5 did not, so every team gets OR = 5/3 exactly while the "RR" moves: 1.29, 1.40, 1.46.</li>
+<li>Students only see the 2×2 table and the class board after you press "Reveal 2×2 tables". Until then they must build it from the CSV.</li>
+<li>Key line: 20/35 is a proportion within <i>this sample</i>, not anyone's risk of MFS.</li></ul></details>
 <div class="next"><a class="btn ghost" href="#cohort">Back</a><a class="btn go" href="#why-or">Part 3: why OR survives</a></div>
 </div></section>
 
@@ -283,13 +295,13 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div class="grid2" style="margin-top:18px">
 <div class="panel">
 <h3 style="margin-top:0">Enrol any number of controls</h3>
-<label for="nc" class="ql">Controls enrolled: <b id="ncv">24</b> (with the same 12 cases)</label>
-<input type="range" id="nc" min="8" max="96" step="8" value="24">
+<label for="nc" class="ql">Controls enrolled: <b id="ncv">80</b> (with the same 40 cases)</label>
+<input type="range" id="nc" min="40" max="240" step="8" value="80">
 <div class="big"><div class="r">"Relative risk"<b id="ncrr">1.40</b></div><div>Odds ratio<b id="ncor">1.67</b></div></div>
 <div class="fig"><svg id="c3" role="img" aria-label="Naive relative risk rises with the number of controls while the odds ratio stays flat at 1.67"></svg></div>
 </div>
 <div>
-<p>The "relative risk" from a case-control table is <b>whatever your sampling choice makes it</b>. More controls push it up; fewer push it down. It only matches the real 1.40 at 24 controls, because then the controls happen to be the entire healthy population. In a real study you never know that, so it is meaningless.</p>
+<p>The "relative risk" from a case-control table is <b>whatever your sampling choice makes it</b>. More controls push it up (towards the OR); fewer push it down. Suppose the true RR on campus is 1.40. The case-control "RR" only lands on it at 80 controls, by coincidence of the sampling ratio. In a real study you never know which ratio that would be, so the number is meaningless.</p>
 <p>The odds ratio does not move. Here is why, using the general table:</p>
 <div class="scroll"><table class="t22" style="max-width:360px"><thead><tr><th></th><th>Disease +</th><th>Disease −</th></tr></thead><tbody><tr><th>Exposed</th><td class="sk">a</td><td>b</td></tr><tr><th>Unexposed</th><td class="sk">c</td><td>d</td></tr></tbody></table></div>
 <div class="alg">Cohort way (rows): (a/b) ÷ (c/d) = <b>ad / bc</b></div>
@@ -300,11 +312,11 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <h3>The rare-disease approximation</h3>
 <div class="grid2">
 <div>
-<p>In our outbreak MFS was not rare (a third of everyone!), so RR and OR came apart. Keep the true RR fixed at 1.4 and change how common the disease is among non-drinkers.</p>
+<p>In our outbreak MFS was not rare (<span class="vPrev">33%</span> of everyone had it), so RR and OR came apart. Keep the true RR fixed at your class's <span class="vRR">1.40</span> and change how common the disease is among non-drinkers.</p>
 <div id="m3a"></div>
 <label for="pv" class="ql">Risk among non-drinkers: <b id="pvv">28.6%</b></label>
 <input type="range" id="pv" min="1" max="60" step="0.1" value="28.6">
-<div class="big"><div>True RR<b>1.40</b></div><div class="r">OR<b id="pvor">1.67</b></div><div>OR overstates RR by<b id="pvgap">19%</b></div></div>
+<div class="big"><div>True RR<b class="vRR">1.40</b></div><div class="r">OR<b id="pvor">1.67</b></div><div>OR overstates RR by<b id="pvgap">19%</b></div></div>
 </div>
 <div class="panel"><div class="fig"><svg id="c4" role="img" aria-label="Odds ratio approaches the relative risk as the disease becomes rare"></svg></div></div>
 </div>
@@ -316,7 +328,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <!-- PART 4 -->
 <section id="twist" class="band"><div class="wrap">
 <h2>Part 4: The all-nighter twist</h2>
-<p class="lede" style="margin-top:10px">Same 36 cards, same crude RR of 1.40 from Part 1. Does that mean the drink causes MFS? A skeptic says: "I bet people who pull all-nighters drink more energy drinks <i>and</i> get sicker, regardless of the drink." Every card also records whether that student pulled an all-nighter this week.</p>
+<p class="lede" style="margin-top:10px">Same <span class="vN">36</span> cards, same crude RR of <span class="vRR">1.40</span> from Part 1. Does that mean the drink causes MFS? A skeptic says: "I bet people who pull all-nighters drink more energy drinks <i>and</i> get sicker, regardless of the drink." Every card also records whether that student pulled an all-nighter this week.</p>
 <div id="m4a"></div>
 <div class="btns"><button class="btn go" data-act="strat" id="b-strat">Stratify by all-nighter</button><button class="btn ghost" data-act="reset4">Un-sort</button></div>
 <p class="say" id="say4" aria-live="polite"></p>
@@ -328,15 +340,15 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div id="c4wrap" hidden>
 <h3>Check the confounder's credentials</h3>
 <div class="grid2">
-<div><p><b>1. Linked to the exposure?</b> Share who drink the energy drink:</p><div class="bars"><div class="bar"><span>All-nighters</span><i style="width:62.5%"></i><b>62.5%</b></div><div class="bar"><span>Others</span><i style="width:25%"></i><b>25%</b></div></div></div>
-<div><p><b>2. Linked to the outcome, even without the drink?</b> MFS among non-drinkers:</p><div class="bars"><div class="bar r"><span>All-nighters</span><i style="width:50%"></i><b>50%</b></div><div class="bar r"><span>Others</span><i style="width:20%"></i><b>20%</b></div></div></div>
+<div><p><b>1. Linked to the exposure?</b> Share who drink the energy drink:</p><div class="bars" id="bars1"></div></div>
+<div><p><b>2. Linked to the outcome, even without the drink?</b> MFS among non-drinkers:</p><div class="bars" id="bars2"></div></div>
 </div>
 <p><b>3. Not on the causal pathway.</b> The drink does not cause the all-nighter; the all-nighter comes first. If it were the other way round (drink → poor sleep → MFS) it would be a <b>mediator</b>, not a confounder.</p>
 <div id="m4b"></div>
 </div>
 <details><summary>Facilitator notes (20–25 min)</summary><ul>
 <li>Students physically re-sort: first by all-nighter yes/no, then by exposure within each, giving 4 subgroups.</li>
-<li>Within each stratum RR = 1.0 exactly, so the crude 1.40 was produced entirely by the confounder. Pooling the strata (Mantel–Haenszel) also gives 1.0.</li>
+<li>Within each stratum RR = 1.0 exactly, so the crude <span class="vRR">1.40</span> was produced entirely by the confounder. Pooling the strata (Mantel–Haenszel) also gives 1.0.</li>
 <li>Stronger teams: try building a population where the direction flips between crude and stratified data (Simpson's paradox).</li></ul></details>
 <div class="next"><a class="btn ghost" href="#why-or">Back</a><a class="btn go" href="#practice">Practice round</a></div>
 </div></section>
@@ -378,13 +390,32 @@ nav a.locked{color:var(--mute);border-style:dashed}
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const f2=x=>(Math.round(x*100)/100).toFixed(2);
-/* ---------- the population (36 cards) ---------- */
-const P=[];const add=(n,e,d,a)=>{for(let i=0;i<n;i++)P.push({e,d,a})};
-add(5,1,1,1);add(5,1,0,1);add(3,0,1,1);add(3,0,0,1);
-add(1,1,1,0);add(4,1,0,0);add(3,0,1,0);add(12,0,0,0);
-let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
-for(let i=P.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
-P.forEach((p,i)=>p.id=i+1);
+/* ---------- the population: N cards, built so RR = 1 exactly inside each all-nighter stratum ---------- */
+const NMIN=16,NMAX=80;let N=36;const P=[];let S={};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function design(n){let best=null;const f=n/36;
+ for(let eY=1;eY<n;eY++)for(let uY=1;eY+uY<n;uY++)for(let eN=1;eY+uY+eN<n;eN++){const uN=n-eY-uY-eN;
+  if(!(eY/(eY+uY)>eN/(eN+uN)+.15))continue;
+  const g1=gcd(eY,uY),g2=gcd(eN,uN);let k1=0,k2=0;
+  for(let k=0;k<=g1;k++)if(Math.abs(k/g1-.5)<Math.abs(k1/g1-.5))k1=k;
+  for(let k=0;k<=g2;k++)if(Math.abs(k/g2-.2)<Math.abs(k2/g2-.2))k2=k;
+  const rY=k1/g1,rN=k2/g2;if(!(rY>rN+.15&&rN>0&&rY<1))continue;
+  const sEY=k1*eY/g1,sUY=k1*uY/g1,sEN=k2*eN/g2,sUN=k2*uN/g2,a=sEY+sEN,b=eY+eN-a,c=sUY+sUN,d=uY+uN-c;
+  if(b<1||d<1||c<1)continue;const rr=(a/(a+b))/(c/(c+d));
+  const dev=Math.abs(eY-10*f)+Math.abs(uY-6*f)+Math.abs(eN-5*f)+Math.abs(uN-15*f)+2*Math.abs(rY-.5)*n/4+2*Math.abs(rN-.2)*n/4+3*Math.max(0,1.25-rr)*n;
+  if(!best||dev<best.dev)best={dev,eY,uY,eN,uN,sEY,sUY,sEN,sUN}}
+ return best}
+function buildDeck(n){N=Math.min(NMAX,Math.max(NMIN,Math.round(n)||36));const D=design(N);P.length=0;
+ const add=(k,e,d,a)=>{for(let i=0;i<k;i++)P.push({e,d,a})};
+ add(D.sEY,1,1,1);add(D.eY-D.sEY,1,0,1);add(D.sUY,0,1,1);add(D.uY-D.sUY,0,0,1);
+ add(D.sEN,1,1,0);add(D.eN-D.sEN,1,0,0);add(D.sUN,0,1,0);add(D.uN-D.sUN,0,0,0);
+ let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=P.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[P[i],P[j]]=[P[j],P[i]]}
+ P.forEach((p,i)=>p.id=i+1);
+ const ct=(f)=>P.filter(f).length,t=(f)=>({a:ct(p=>f(p)&&p.e&&p.d),b:ct(p=>f(p)&&p.e&&!p.d),c:ct(p=>f(p)&&!p.e&&p.d),d:ct(p=>f(p)&&!p.e&&!p.d)});
+ const all=t(()=>1),Y=t(p=>p.a),Nn=t(p=>!p.a);
+ S={all,Y,Nn,sick:all.a+all.c,rE:all.a/(all.a+all.b),rU:all.c/(all.c+all.d),oE:all.a/all.b,oU:all.c/all.d};
+ S.rr=S.rE/S.rU;S.or=S.oE/S.oU;S.prev=S.sick/N}
 const by=fn=>P.filter(fn);
 const can='<svg viewBox="0 0 20 32" class="can" aria-hidden="true"><rect x="3" y="4" width="14" height="27" rx="3"/><rect x="5" y="1" width="10" height="4" rx="1"/><path class="bolt" d="M11 9 L7 17 L12 17 L9 25"/></svg>';
 function card(p,o,i){const c=['card',p.e?'exp':'unexp',p.d?'sick':'well',o.rev?'rev':'',o.out&&o.out(p)?'out':''].join(' ');
@@ -395,13 +426,13 @@ function t22(a,b,c,d,o={}){const r=o.rows||['Energy drink','No energy drink'],k=
  return `<div class="scroll"><table class="t22"><thead><tr><th></th><th>${k[0]}</th><th>${k[1]}</th><th>Total</th></tr></thead><tbody><tr><th>${r[0]}</th><td class="sk">${a}</td><td>${b}</td><td>${a+b}</td></tr><tr><th>${r[1]}</th><td class="sk">${c}</td><td>${d}</td><td>${c+d}</td></tr><tr class="tot ${o.fix?'fix':''}"><th>Total</th><td>${a+c}</td><td>${b+d}</td><td>${a+b+c+d}</td></tr></tbody></table></div>`}
 /* ---------- questions ---------- */
 const QS={},MC={},solved=new Set(),picks={},shownSet=new Set();
-function qs(id,items){QS[id]=items;return `<div class="qset" id="${id}">${items.map((q,i)=>`<label class="q"><span class="ql">${q.l}</span><input id="${id}-${i}" inputmode="decimal" autocomplete="off" placeholder="e.g. 6/15"><span class="fb" aria-live="polite"></span></label>`).join('')}<div class="btns"><button class="btn" data-check="${id}">Check</button><button class="btn ghost" data-show="${id}">Show answers</button><button class="btn go live-only" data-sub="${id}" hidden>Submit to class</button></div></div>`}
+function qs(id,items){QS[id]=items;return `<div class="qset" id="${id}">${items.map((q,i)=>`<label class="q"><span class="ql">${q.l}</span><input id="${id}-${i}" inputmode="decimal" autocomplete="off" placeholder="number or a/b"><span class="fb" aria-live="polite"></span></label>`).join('')}<div class="btns"><button class="btn" data-check="${id}">Check</button><button class="btn go live-only" data-sub="${id}" hidden>Submit to class</button></div></div>`}
 function num(v){v=v.trim().replace(/,/g,'');if(!v)return NaN;const pc=v.endsWith('%');if(pc)v=v.slice(0,-1);let x;if(v.includes('/')){const [a,b]=v.split('/').map(Number);x=a/b}else if(v.includes('÷')){const [a,b]=v.split('÷').map(Number);x=a/b}else x=Number(v);return pc?x/100:x}
 function evalQ(q,v){let x=num(v);if(q.pct&&x<=1)x*=100;const d=Math.abs(x-q.ans),r=d/Math.abs(q.ans);return isNaN(x)?'empty':(d<=.006||r<=.01)?'ok':r<=.06?'close':'no'}
 function check(id,shown){const items=QS[id];let all=true;
  items.forEach((q,i)=>{const inp=$('#'+id+'-'+i),fb=inp.parentNode.querySelector('.fb');if(shown){inp.value=q.show||f2(q.ans);shownSet.add(id)}
   const st=evalQ(q,inp.value);inp.dataset.st=st;
-  fb.textContent=shown?'':{ok:'Correct',close:'Close: check your rounding (2 decimal places)',no:'Not yet. '+(q.hint||''),empty:'Enter a number or a fraction like 6/15'}[st];
+  fb.textContent=shown?'':{ok:'Correct',close:'Close: check your rounding (2 decimal places)',no:'Not yet. '+(q.hint||''),empty:'Enter a number, or a fraction like 20/65'}[st];
   if(st!=='ok')all=false});
  if(all){if(!shown)solved.add(id);done(id)}score()}
 function mcq(id,prompt,opts,ok,why){MC[id]={ok,why};return `<div class="mcq" id="${id}"><p>${prompt}</p><div class="opts">${opts.map((t,k)=>`<button class="opt" data-mcq="${id}" data-k="${k}">${t}</button>`).join('')}</div><div class="mfb" aria-live="polite"></div></div>`}
@@ -409,50 +440,82 @@ function pick(id,k,btn){const m=MC[id],box=$('#'+id);box.querySelectorAll('.opt'
  const r=k===m.ok;picks[id]=k;btn.classList.add(r?'right':'wrong');box.querySelector('.mfb').innerHTML=(r?'<b>Yes.</b> ':'<b>Not quite.</b> ')+m.why;if(r)solved.add(id);score()}
 let total=0;function score(){$('#score').textContent=`Solved ${solved.size} of ${total}`;save()}
 /* ---------- briefing ---------- */
-deck($('#d0'),[{label:'Example cards',n:'',ps:[P.find(p=>p.e&&p.d),P.find(p=>!p.e&&!p.d),P.find(p=>p.e&&!p.d&&p.a)]}],{rev:false,night:true});
-$('#d0').querySelectorAll('.card')[0].classList.add('rev');
 function warm(){const k=+$('#wk').value;$('#wkv').textContent=k;$('#wr').textContent=f2(k/100);$('#wo').textContent=f2(k/(100-k));
  $('#dots').innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<k?'s':''}"></i>`).join('');
  $('#wnote').textContent=k<=10?`When the outcome is rare, risk and odds are almost equal (${f2(k/100)} vs ${f2(k/(100-k))}).`:`They drift apart as the outcome gets common. Odds can even exceed 1; risk never can.`}
 $('#wk').addEventListener('input',warm);
 /* ---------- part 1 ---------- */
 let st1=0;
-$('#q1').innerHTML=qs('c1',[
- {l:'Risk (drinkers)',ans:6/15,show:'6/15 = 0.40',hint:'Risk = MFS cases ÷ everyone in that group.'},
- {l:'Risk (non-drinkers)',ans:6/21,show:'6/21 = 0.29',hint:'Divide by all 21 non-drinkers.'},
- {l:'Risk ratio',ans:1.4,show:'0.40/0.286 = 1.40',hint:'Risk of drinkers ÷ risk of non-drinkers.'},
- {l:'Odds (drinkers)',ans:6/9,show:'6/9 = 0.67',hint:'Odds = with MFS ÷ without MFS.'},
- {l:'Odds (non-drinkers)',ans:6/15,show:'6/15 = 0.40',hint:'6 with MFS, 15 without.'},
- {l:'Odds ratio',ans:5/3,show:'0.667/0.40 = 1.67',hint:'Odds of drinkers ÷ odds of non-drinkers, or ad/bc.'}]);
-$('#m1').innerHTML=mcq('m1a','Which sentence correctly interprets RR = 1.40?',['Drinkers had 1.40 times the risk of MFS, a 40% higher risk','Drinkers had 1.40 times the odds of MFS','Drinkers had a 40% lower risk of MFS','140% of drinkers developed MFS'],0,'RR compares risks: 1.40 times the risk, i.e. (1.40 − 1) × 100 = 40% higher. The OR of 1.67 would read "1.67 times the odds, 67% higher odds". Same data, different numbers, so RR and OR are not interchangeable.')
+const pc=x=>Math.round((x-1)*100);
+function renderDeckContent(){const A=S.all,rr=f2(S.rr),or=f2(S.or),Y=S.Y,Q=S.Nn;
+ deck($('#d0'),[{label:'Example cards',n:'',ps:[P.find(p=>p.e&&p.d),P.find(p=>!p.e&&!p.d),P.find(p=>p.e&&!p.d&&p.a)].filter(Boolean)}],{rev:false,night:true});
+ $('#d0').querySelector('.card')?.classList.add('rev');
+ $$('.vN').forEach(e=>e.textContent=N);$$('.vRR').forEach(e=>e.textContent=rr);$$('.vOR').forEach(e=>e.textContent=or);$$('.vPrev').forEach(e=>e.textContent=Math.round(S.prev*100)+'%');
+ $('#q1').innerHTML=qs('c1',[
+ {l:'Risk (drinkers)',ans:S.rE,hint:'Risk = MFS cases ÷ everyone in that group.'},
+ {l:'Risk (non-drinkers)',ans:S.rU,hint:`Divide by all ${A.c+A.d} non-drinkers.`},
+ {l:'Risk ratio',ans:S.rr,hint:'Risk of drinkers ÷ risk of non-drinkers.'},
+ {l:'Odds (drinkers)',ans:S.oE,hint:'Odds = with MFS ÷ without MFS.'},
+ {l:'Odds (non-drinkers)',ans:S.oU,hint:`${A.c} with MFS, ${A.d} without.`},
+ {l:'Odds ratio',ans:S.or,hint:'Odds of drinkers ÷ odds of non-drinkers, or ad/bc.'}]);
+ $('#m1').innerHTML=mcq('m1a',`Which sentence correctly interprets RR = ${rr}?`,[`Drinkers had ${rr} times the risk of MFS, a ${pc(S.rr)}% higher risk`,`Drinkers had ${rr} times the odds of MFS`,`Drinkers had a ${pc(S.rr)}% lower risk of MFS`,`${Math.round(S.rr*100)}% of drinkers developed MFS`],0,`RR compares risks: ${rr} times the risk, i.e. (${rr} − 1) × 100 = ${pc(S.rr)}% higher. The OR of ${or} would read "${or} times the odds, ${pc(S.or)}% higher odds". Same data, different numbers, so RR and OR are not interchangeable.`)
  +mcq('m1b','In this cohort, which measures are valid?',['Only RR','Only OR','Both RR and OR (RR usually preferred)'],2,'We enrolled by exposure and watched who got sick, so true risk is observable. Both work; RR is easier to interpret.');
+ $('#m4a').innerHTML=mcq('m4p','Predict: within each group (all-nighters, and everyone else), will the drink still look harmful?',[`Yes, RR will still be about ${rr} in both`,'It will look even worse','The association may shrink or vanish'],2,'Let us see. If the all-nighters explain the link, the effect should weaken inside each stratum.');
+ $('#t4a').innerHTML=t22(Y.a,Y.b,Y.c,Y.d);$('#t4b').innerHTML=t22(Q.a,Q.b,Q.c,Q.d);
+ const rk=(x,n)=>x/n;
+ $('#q4a').innerHTML=qs('s4a',[{l:'Risk (drinkers)',ans:rk(Y.a,Y.a+Y.b)},{l:'Risk (non-drinkers)',ans:rk(Y.c,Y.c+Y.d)},{l:'Risk ratio',ans:rk(Y.a,Y.a+Y.b)/rk(Y.c,Y.c+Y.d)}]);
+ $('#q4b').innerHTML=qs('s4b',[{l:'Risk (drinkers)',ans:rk(Q.a,Q.a+Q.b)},{l:'Risk (non-drinkers)',ans:rk(Q.c,Q.c+Q.d)},{l:'Risk ratio',ans:rk(Q.a,Q.a+Q.b)/rk(Q.c,Q.c+Q.d)}]);
+ $('#m4b').innerHTML=mcq('m4c','So, does the energy drink cause MFS in this population?',[`Yes, crude RR = ${rr}`,`No: within each stratum RR = 1.00, the crude ${rr} was produced by the all-nighter confounder`,'Cannot tell from any of this'],1,'The whole crude association was manufactured by the third variable. All-nighters drink more and get sick more, independently of the drink.')
+ +mcq('m4d','A new study suggests: energy drink → poor sleep → MFS. In that story, poor sleep is a…',['Confounder','Mediator','Outcome'],1,'It sits on the causal pathway from exposure to outcome, so it is a mediator. Adjusting for a mediator would hide a real effect.');
+ const pct=x=>(Math.round(x*1000)/10)+'%',bar=(l,x,r)=>`<div class="bar ${r||''}"><span>${l}</span><i style="width:${x*100}%"></i><b>${pct(x)}</b></div>`;
+ const nY=Y.a+Y.b+Y.c+Y.d,nN=Q.a+Q.b+Q.c+Q.d;
+ $('#bars1').innerHTML=bar('All-nighters',(Y.a+Y.b)/nY)+bar('Others',(Q.a+Q.b)/nN);
+ $('#bars2').innerHTML=bar('All-nighters',Y.c/(Y.c+Y.d),'r')+bar('Others',Q.c/(Q.c+Q.d),'r');
+ setupRare()}
 function draw1(){const cm=classMode();if(cm)st1=L.phase>=1?2:1;const o={rev:st1===2};
  if(st1===0)deck($('#d1'),[{label:'Volunteers',ps:P}],o);
  else deck($('#d1'),[{label:'Energy drink group',ps:by(p=>p.e)},{label:'No energy drink group',ps:by(p=>!p.e)}],o);
  $('#b-enrol').disabled=st1!==0;$('#b-reveal').disabled=st1!==1;
  $('#b-enrol').hidden=cm;$('#b-reveal').hidden=cm&&!L.edit;$('[data-act=reset1]').hidden=cm&&!L.edit;$('[data-act=reset1]').textContent=cm?'Hide outcomes again':'Reset';
- $('#say1').textContent=cm&&!L.edit&&st1===1?'Enrolled by exposure, before anyone knew who would get sick. That is a cohort study. Wait for your tutor: six months later…':['36 volunteers. Nobody has MFS yet. Sort them by what they drink.','Enrolled by exposure, before we knew who would get sick. That is a cohort study. Now wait…','Six months later: 12 students have MFS. Count within each group.'][st1];
- $('#t1').innerHTML=st1===2?t22(6,9,6,15):'<div class="empty">The table fills in once outcomes are revealed.</div>'}
+ $('#say1').textContent=cm&&!L.edit&&st1===1?'Enrolled by exposure, before anyone knew who would get sick. That is a cohort study. Wait for your tutor: six months later…':[`${N} volunteers. Nobody has MFS yet. Sort them by what they drink.`,'Enrolled by exposure, before we knew who would get sick. That is a cohort study. Now wait…',`Six months later: ${S.sick} students have MFS. Count within each group.`][st1];
+ $('#t1').innerHTML=st1===2?t22(S.all.a,S.all.b,S.all.c,S.all.d):'<div class="empty">The table fills in once outcomes are revealed.</div>'}
 function reveal1(){st1=2;draw1();$('#d1').querySelectorAll('.card').forEach(c=>c.classList.remove('rev'));
  requestAnimationFrame(()=>requestAnimationFrame(()=>$('#d1').querySelectorAll('.card').forEach(c=>c.classList.add('rev'))));save()}
 /* ---------- part 2 ---------- */
-const T={A:{n:8,b:3,d:5},B:{n:16,b:6,d:10},C:{n:24,b:9,d:15}};let team='A';const board={};
-const poolE=by(p=>p.e&&!p.d),poolU=by(p=>!p.e&&!p.d);
-$('#teams').innerHTML=Object.keys(T).map(k=>`<button class="btn ghost" data-team="${k}" aria-pressed="false">Team ${k}: ${T[k].n} controls</button>`).join('');
-Object.keys(T).forEach(k=>{const t=T[k],rr=(6/(6+t.b))/(6/(6+t.d));t.rr=rr;
+const T={A:{n:40,b:15,d:25,r:'1:1'},B:{n:80,b:30,d:50,r:'1:2'},C:{n:120,b:45,d:75,r:'1:3'}};const CA=20,CU=20;let team='A';const board={};
+$('#teams').innerHTML=Object.keys(T).map(k=>`<button class="btn ghost" data-team="${k}" aria-pressed="false">Team ${k}: ${T[k].n} controls (${T[k].r})</button>`).join('');
+Object.keys(T).forEach(k=>{const t=T[k],rr=(CA/(CA+t.b))/(CU/(CU+t.d));t.rr=rr;
  t.html=qs('cc'+k,[
- {l:`"Risk" among drinkers (6 ÷ ${6+t.b})`,ans:6/(6+t.b),hint:'MFS among drinkers in your sample ÷ all drinkers in your sample.'},
- {l:`"Risk" among non-drinkers (6 ÷ ${6+t.d})`,ans:6/(6+t.d),hint:'Same idea for non-drinkers.'},
+ {l:'a: cases who drank',ans:CA,hint:'Count rows where status is Case and energy_drink is Yes.'},
+ {l:'b: controls who drank',ans:t.b,hint:'Count rows where status is Control and energy_drink is Yes.'},
+ {l:'c: cases who did not drink',ans:CU,hint:'Status Case, energy_drink No.'},
+ {l:'d: controls who did not drink',ans:t.d,hint:'Status Control, energy_drink No.'},
+ {l:'"Risk" among drinkers: a ÷ (a + b)',ans:CA/(CA+t.b),hint:'Cases who drank ÷ everyone in your sample who drank.'},
+ {l:'"Risk" among non-drinkers: c ÷ (c + d)',ans:CU/(CU+t.d),hint:'Same idea for non-drinkers.'},
  {l:'"Relative risk"',ans:rr,hint:'Divide the two "risks".'},
- {l:'Odds ratio (ad/bc)',ans:5/3,show:'1.67',hint:`(6 × ${t.d}) ÷ (${t.b} × 6)`}])});
-function draw2(){const t=T[team];const inE=new Set(poolE.slice(0,t.b).map(p=>p.id)),inU=new Set(poolU.slice(0,t.d).map(p=>p.id));
+ {l:'Odds ratio: ad ÷ bc',ans:(CA*t.d)/(t.b*CU),hint:'(a × d) ÷ (b × c).'}])});
+/* case files: same rows for everyone on a team (seeded) */
+function caseRows(k){const t=T[k];let z=1000+k.charCodeAt(0);const r=()=>(z=z*16807%2147483647)/2147483647;
+ const fac=['Arts & Social Sciences','Business','Computing','Engineering','Science','Design & Engineering','Medicine'],rows=[];
+ const push=(st,dr,n)=>{for(let i=0;i<n;i++)rows.push({status:st,energy_drink:dr})};
+ push('Case','Yes',CA);push('Case','No',CU);push('Control','Yes',t.b);push('Control','No',t.d);
+ for(let i=rows.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]]}
+ rows.forEach((x,i)=>{x.record_id='R'+String(i+1).padStart(3,'0');x.year=1+Math.floor(r()*4);x.faculty=fac[Math.floor(r()*fac.length)];x.visit_day=['Mon','Tue','Wed','Thu','Fri'][Math.floor(r()*5)]});
+ return rows}
+const CSVH=['record_id','status','energy_drink','year','faculty','visit_day'];
+function csvText(k){return CSVH.join(',')+'\n'+caseRows(k).map(x=>CSVH.map(h=>x[h]).join(',')).join('\n')+'\n'}
+function downloadCSV(){const blob=new Blob([csvText(team)],{type:'text/csv'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='campus-clinic-team-'+team+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('#csvmsg').textContent='Downloaded campus-clinic-team-'+team+'.csv. Check your Downloads folder.'}
+const ccOpen=()=>!(classMode()&&!L.edit)||L.cc;
+function draw2(){const t=T[team],rows=caseRows(team);
  $$('[data-team]').forEach(b=>{const on=b.dataset.team===team;b.className='btn '+(on?'':'ghost');b.setAttribute('aria-pressed',on)});
- deck($('#d2'),[{label:'Cases from the clinic',cls:'case',ps:by(p=>p.d)},{label:'Healthy control pool',n:`${t.n} of 24 enrolled`,ps:by(p=>!p.d),}],{rev:true,out:p=>!p.d&&!inE.has(p.id)&&!inU.has(p.id)});
- $('#say2').textContent=`Team ${team}: all 12 cases plus ${t.n} controls (${t.b} drinkers, ${t.d} non-drinkers). Faded cards were not enrolled.`;
- $('#t2').innerHTML=t22(6,t.b,6,t.d,{cols:['Cases','Controls'],fix:true});
+ $('#say2').textContent=`Team ${team}: 40 cases plus ${t.n} controls (case:control ${t.r}), ${40+t.n} records in all. One row per student.`;
+ $('#prev2').innerHTML='<thead><tr>'+CSVH.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(0,6).map(x=>'<tr>'+CSVH.map(h=>'<td>'+esc(x[h])+'</td>').join('')+'</tr>').join('')+'</tbody>';
+ $('#prevn').textContent=`First 6 of ${rows.length} rows.`;$('#csvmsg').textContent='';
+ $('#t2').innerHTML=ccOpen()?t22(CA,t.b,CU,t.d,{cols:['Cases','Controls'],fix:true}):'<div class="empty">Build this table yourself from the case file. Your tutor will reveal it when the class is ready.</div>';
+ const ed=classMode()&&L.edit;$('#cc-bar').hidden=!ed;if(ed){$('#cc-bartxt').textContent=L.cc?'Students in class '+L.code+' can see the 2×2 tables and class board.':'Students cannot see the 2×2 tables or class board yet.';$('#cc-btn').textContent=L.cc?'Hide them again':'Reveal 2×2 tables'}
  $('#q2').innerHTML=Object.keys(T).map(k=>`<div ${k===team?'':'hidden'}>${T[k].html}</div>`).join('')}
-function drawBoard(){if(L.edit)Object.keys(T).forEach(k=>{if(Object.values(L.subs).some(u=>u?.q?.['cc'+k]?.ok))board[k]=1});$('#board').innerHTML=`<thead><tr><th>Team</th><th>Controls</th><th>"Relative risk"</th><th>Odds ratio</th></tr></thead><tbody>${Object.keys(T).map(k=>{const t=T[k],b=board[k];return `<tr><th>Team ${k}</th><td>${t.n} (${t.b} / ${t.d})</td>${b?`<td>${f2(t.rr)}</td><td class="flat">1.67</td>`:'<td class="wait" colspan="2">waiting for team</td>'}</tr>`}).join('')}</tbody>`}
-$('#m2').innerHTML=mcq('m2a','Team B found 6 of 12 sampled drinkers had MFS. Is 0.50 the risk of MFS for drinkers?',['Yes, 6 ÷ 12 is the risk','No: it is just a proportion within this sample, set by how many controls we chose'],1,'The study did not start with 12 disease-free drinkers and follow them. Change the number of controls and this "risk" changes, as the board shows.')
+function drawBoard(){if(classMode()&&!L.edit){if(!L.cc){$('#board').innerHTML='<tbody><tr><td class="wait" style="text-align:left">The class board appears when your tutor reveals the tables.</td></tr></tbody>';return}Object.keys(T).forEach(k=>board[k]=1)}if(L.edit)Object.keys(T).forEach(k=>{if(Object.values(L.subs).some(u=>u?.q?.['cc'+k]?.ok))board[k]=1});$('#board').innerHTML=`<thead><tr><th>Team</th><th>Controls</th><th>"Relative risk"</th><th>Odds ratio</th></tr></thead><tbody>${Object.keys(T).map(k=>{const t=T[k],b=board[k];return `<tr><th>Team ${k}</th><td>${t.n} (${t.b} / ${t.d})</td>${b?`<td>${f2(t.rr)}</td><td class="flat">1.67</td>`:'<td class="wait" colspan="2">waiting for team</td>'}</tr>`}).join('')}</tbody>`}
+$('#m2').innerHTML=mcq('m2a','Team B found 20 of 50 sampled drinkers had MFS. Is 0.40 the risk of MFS for drinkers?',['Yes, 20 ÷ 50 is the risk','No: it is just a proportion within this sample, set by how many controls we chose'],1,'The study did not start with 50 disease-free drinkers and follow them. Change the number of controls and this "risk" changes, as the board shows.')
  +mcq('m2b','So what should a case-control study report?',['Relative risk','Odds ratio','Either, they agree'],1,'Only the OR is the same for every team, because ad/bc does not depend on how many controls you sample.');
 /* ---------- part 3 charts ---------- */
 const charts=[];
@@ -467,32 +530,30 @@ function draw(svg){const c=svg._c,W=svg.clientWidth,H=svg.clientHeight;if(!W)ret
  (c.pts||[]).forEach(p=>{h+=`<circle class="${p.cls||'pt'}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r||7}"/>`;if(p.t)h+=`<text x="${X(p.x)}" y="${Y(p.y)-12}" text-anchor="middle">${p.t}</text>`});
  svg.innerHTML=h}
 const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
-const nrr=n=>{const b=3*n/8,d=5*n/8;return (6/(6+b))/(6/(6+d))};
-const c3={x:[8,96],y:[1,1.8],yt:[1,1.2,1.4,1.6,1.8],xt:[8,24,40,56,72,88],xf:v=>v,xl:'controls enrolled',lines:[]};
-for(let n=8,pts=[];n<=96;n+=2){pts.push([n,nrr(n)]);c3.lines[1]={cls:'l-rr',pts,name:'"RR"',lab:'end'}}
-c3.lines[0]={cls:'l-or',pts:[[8,5/3],[96,5/3]],name:'OR = 1.67',lab:'start'};
-c3.lines[2]={cls:'l-true',pts:[[8,1.4],[96,1.4]],name:'true RR 1.40',lab:'end'};
+const nrr=n=>{const b=3*n/8,d=5*n/8;return (20/(20+b))/(20/(20+d))};
+const c3={x:[40,240],y:[1.2,1.8],yt:[1.2,1.4,1.6,1.8],xt:[40,80,120,160,200,240],xf:v=>v,xl:'controls enrolled',lines:[]};
+for(let n=40,pts=[];n<=240;n+=4){pts.push([n,nrr(n)]);c3.lines[1]={cls:'l-rr',pts,name:'"RR"',lab:'end'}}
+c3.lines[0]={cls:'l-or',pts:[[40,5/3],[240,5/3]],name:'OR = 1.67',lab:'start'};
+c3.lines[2]={cls:'l-true',pts:[[40,1.4],[240,1.4]],name:'true RR 1.40',lab:'end'};
 function upd3(){const n=+$('#nc').value;$('#ncv').textContent=n;$('#ncrr').textContent=f2(nrr(n));
- c3.pts=[[8,'A'],[16,'B'],[24,'C']].map(([x,t])=>({x,y:nrr(x),t,r:5,cls:'pt2'})).concat([{x:n,y:nrr(n)}]);draw($('#c3'))}
-const orOf=p=>{const q=1.4*p;return (q/(1-q))/(p/(1-p))};
-const c4={x:[0,.6],y:[1,3.6],yt:[1,1.5,2,2.5,3,3.5],xt:[0,.1,.2,.3,.4,.5,.6],xf:v=>Math.round(v*100)+'%',xl:'risk among non-drinkers',lines:[]};
-{const pts=[];for(let p=.005;p<=.6;p+=.005)pts.push([p,orOf(p)]);c4.lines=[{cls:'l-true',pts:[[0,1.4],[.6,1.4]],name:'RR = 1.4',lab:'end'},{cls:'l-rr',pts,name:'OR',lab:'end'}]}
-function upd4(){const p=+$('#pv').value/100;$('#pvv').textContent=(p*100).toFixed(1)+'%';const o=orOf(p);$('#pvor').textContent=f2(o);$('#pvgap').textContent=Math.round((o-1.4)/1.4*100)+'%';
- c4.pts=[{x:6/21,y:orOf(6/21),t:'our outbreak',r:5,cls:'pt2'},{x:p,y:o}];draw($('#c4'))}
-$('#m3a').innerHTML=mcq('m3p','Predict first: if MFS hit only 2% of non-drinkers, would RR and OR move closer together?',['Closer together','Further apart','No change'],0,'When the disease is rare, a is tiny next to b and c next to d, so risk ≈ odds in each group and OR ≈ RR. At 2% the OR is about 1.41.');
+ c3.pts=[[40,'A'],[80,'B'],[120,'C']].map(([x,t])=>({x,y:nrr(x),t,r:5,cls:'pt2'})).concat([{x:n,y:nrr(n)}]);draw($('#c3'))}
+const orOf=p=>{const q=S.rr*p;return (q/(1-q))/(p/(1-p))};
+const c4={x:[0,.6],y:[1,3.6],yt:[],xt:[],xf:v=>Math.round(v*100)+'%',xl:'risk among non-drinkers',lines:[]};
+function setupRare(){const xm=Math.min(.6,Math.floor(.85/S.rr*20)/20),ym=Math.ceil(orOf(xm)*2)/2,step=ym>4?1:.5;
+ c4.x=[0,xm];c4.y=[1,ym];c4.yt=[];for(let v=1;v<=ym+1e-9;v+=step)c4.yt.push(v);c4.xt=[];for(let v=0;v<=xm+1e-9;v+=.1)c4.xt.push(Math.round(v*10)/10);
+ const pts=[];for(let p=.005;p<=xm;p+=.005)pts.push([p,orOf(p)]);c4.lines=[{cls:'l-true',pts:[[0,S.rr],[xm,S.rr]],name:'RR = '+f2(S.rr),lab:'end'},{cls:'l-rr',pts,name:'OR',lab:'end'}];
+ const pv=$('#pv');pv.max=Math.round(xm*1000)/10;pv.value=Math.min(+pv.max,Math.round(S.rU*1000)/10);
+ $('#m3a').innerHTML=mcq('m3p','Predict first: if MFS hit only 2% of non-drinkers, would RR and OR move closer together?',['Closer together','Further apart','No change'],0,`When the disease is rare, a is tiny next to b and c next to d, so risk ≈ odds in each group and OR ≈ RR. At 2% the OR is about ${f2(orOf(.02))}, against an RR of ${f2(S.rr)}.`);
+ upd4()}
+function upd4(){const p=+$('#pv').value/100;$('#pvv').textContent=(p*100).toFixed(1)+'%';const o=orOf(p);$('#pvor').textContent=f2(o);$('#pvgap').textContent=Math.round((o-S.rr)/S.rr*100)+'%';
+ c4.pts=[{x:S.rU,y:orOf(S.rU),t:'our outbreak',r:5,cls:'pt2'},{x:p,y:o}];draw($('#c4'))}
 /* ---------- part 4 ---------- */
 let st4=0;
-$('#m4a').innerHTML=mcq('m4p','Predict: within each group (all-nighters, and everyone else), will the drink still look harmful?',['Yes, RR will still be about 1.4 in both','It will look even worse','The association may shrink or vanish'],2,'Let us see. If the all-nighters explain the link, the effect should weaken inside each stratum.');
-$('#t4a').innerHTML=t22(5,5,3,3);$('#t4b').innerHTML=t22(1,4,3,12);
-$('#q4a').innerHTML=qs('s4a',[{l:'Risk (drinkers)',ans:.5,show:'5/10 = 0.50'},{l:'Risk (non-drinkers)',ans:.5,show:'3/6 = 0.50'},{l:'Risk ratio',ans:1,show:'1.00'}]);
-$('#q4b').innerHTML=qs('s4b',[{l:'Risk (drinkers)',ans:.2,show:'1/5 = 0.20'},{l:'Risk (non-drinkers)',ans:.2,show:'3/15 = 0.20'},{l:'Risk ratio',ans:1,show:'1.00'}]);
-$('#m4b').innerHTML=mcq('m4c','So, does the energy drink cause MFS in this population?',['Yes, crude RR = 1.40','No: within each stratum RR = 1.00, the crude 1.40 was produced by the all-nighter confounder','Cannot tell from any of this'],1,'The whole crude association was manufactured by the third variable. All-nighters drink more and get sick more, independently of the drink.')
- +mcq('m4d','A new study suggests: energy drink → poor sleep → MFS. In that story, poor sleep is a…',['Confounder','Mediator','Outcome'],1,'It sits on the causal pathway from exposure to outcome, so it is a mediator. Adjusting for a mediator would hide a real effect.');
 function draw4(){const wait=classMode()&&!L.edit&&L.phase<2;if(wait)st4=0;const o={rev:true,night:!wait};
- if(st4===0){deck($('#d4'),[{label:'Energy drink group',ps:by(p=>p.e)},{label:'No energy drink group',ps:by(p=>!p.e)}],o);$('#say4').textContent='Crude groups from Part 1: RR = 1.40. Moons mark the all-nighters.'}
- else{deck($('#d4'),[{label:'All-nighter · drinks',cls:'an',ps:by(p=>p.a&&p.e)},{label:'All-nighter · no drink',cls:'an',ps:by(p=>p.a&&!p.e)},{label:'No all-nighter · drinks',ps:by(p=>!p.a&&p.e)},{label:'No all-nighter · no drink',ps:by(p=>!p.a&&!p.e)}],o);$('#say4').textContent='Same 36 cards, regrouped into 4 subgroups. Compute risk inside each stratum.'}
+ if(st4===0){deck($('#d4'),[{label:'Energy drink group',ps:by(p=>p.e)},{label:'No energy drink group',ps:by(p=>!p.e)}],o);$('#say4').textContent=`Crude groups from Part 1: RR = ${f2(S.rr)}. Moons mark the all-nighters.`}
+ else{deck($('#d4'),[{label:'All-nighter · drinks',cls:'an',ps:by(p=>p.a&&p.e)},{label:'All-nighter · no drink',cls:'an',ps:by(p=>p.a&&!p.e)},{label:'No all-nighter · drinks',ps:by(p=>!p.a&&p.e)},{label:'No all-nighter · no drink',ps:by(p=>!p.a&&!p.e)}],o);$('#say4').textContent=`Same ${N} cards, regrouped into 4 subgroups. Compute risk inside each stratum.`}
  $('#s4').hidden=st4===0;$('#c4wrap').hidden=st4===0;$('#b-strat').disabled=st4===1||wait;
- if(wait)$('#say4').textContent='Crude groups from Part 1: RR = 1.40. Your tutor will reveal who pulled an all-nighter.'}
+ if(wait)$('#say4').textContent=`Crude groups from Part 1: RR = ${f2(S.rr)}. Your tutor will reveal who pulled an all-nighter.`}
 /* ---------- practice ---------- */
 $('#p1m').innerHTML=mcq('p1d','A. Study design?',['Cohort','Case-control','Randomised controlled trial'],1,'Participants were chosen by disease status (250 cases, 750 controls), then asked about exposure.')+mcq('p1r','B. Which measure?',['RR','OR','Both'],1,'The researcher fixed the 250 : 750 split, so risk cannot be estimated. Use OR.');
 $('#p1q').innerHTML=qs('p1',[{l:'Odds of e-cig use among cases (15 ÷ 235)',ans:15/235,show:'15/235 = 0.064',hint:'Users ÷ non-users, within the disease column.'},{l:'Odds of e-cig use among controls (35 ÷ 715)',ans:35/715,show:'35/715 = 0.049',hint:'Users ÷ non-users, within the no-disease column.'},{l:'Odds ratio',ans:1.3,show:'(15×715)/(35×235) = 1.30',hint:'ad/bc = (15 × 715) ÷ (35 × 235).'}]);
@@ -505,7 +566,7 @@ const DN=['Cohort, use RR','Case-control, use OR','RCT, use RR'];
 $('#pc').innerHTML=CH.map(([s,k],i)=>mcq('ch'+i,`${i+1}. ${s}`,DN,k,['Starts with exposure, follows forward: cohort, RR.','Selected by outcome: case-control, OR.','Random assignment, followed forward: RCT, RR.'][k])).join('');
 
 /* ---------- live class (shared db) ---------- */
-const L={open:[],code:'',user:null,db:null,me:null,edit:false,phase:0,cards:{},subs:{},mine:null,team:'A',name:'',touched:false,last:-1};
+const L={n:36,cc:false,open:[],code:'',user:null,db:null,me:null,edit:false,phase:0,cards:{},subs:{},mine:null,team:'A',name:'',touched:false,last:-1};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PH=['drawing cards','outcomes revealed','all-nighters revealed'];
 let subQ=Promise.resolve();
@@ -544,16 +605,16 @@ function startLive(u){L.user=u;
  $('#lv-code').hidden=false;$('#lv-newcode').hidden=!L.edit;gate();$('#lv-copylink').hidden=!L.edit;
  joinClass()}
 function joinClass(){unsubs.forEach(f=>f());unsubs=[];
- L.cards={};L.subs={};L.mine=null;L.touched=false;L.last=-1;L.phase=0;L.open=[];L.name='';L.team='A';$('#lv-name').value='';
+ L.cards={};L.subs={};L.mine=null;L.touched=false;L.last=-1;L.phase=0;L.open=[];L.cc=false;L.n=36;if(N!==36){buildDeck(36);renderDeckContent()}L.name='';L.team='A';$('#lv-name').value='';
  $('#lv-codein').value=L.code;
  const on=!!(L.me&&L.code);
  $('#lv-student').hidden=!on;$$('.live-only').forEach(e=>e.hidden=!on);$('#lv-teach').hidden=!(on&&L.edit);$('#lv-subs').hidden=!(on&&L.edit);$('#lv-copylink').hidden=!(on&&L.edit);
  $('#lv-codemsg').textContent=L.code?'You are in class '+L.code+'.':(L.edit?'Type a code for your tutorial group (e.g. T03), or make a new one, then share it with your students.':'Type the class code your tutor gave you, then press Join class.');
  $('#mine').hidden=true;
- gate();draw1();draw4();
+ gate();draw1();draw2();drawBoard();draw4();
  if(!on){$('#lv-status').textContent=L.me?'Enter your class code to join.':'Connecting to the class…';return}
  const db=L.db,tm=setTimeout(()=>{$('#lv-status').textContent='Still trying to reach the class. Check your connection.'},10000);
- unsubs.push(db.doc(CP()+'session/state').onSnapshot(s=>{clearTimeout(tm);const prev=L.phase,v=s.exists?s.data():{};L.phase=+v.phase||0;L.open=Array.isArray(v.open)?v.open.filter(x=>GATED.includes(x)):[];sessionChanged(prev)},liveErr));
+ unsubs.push(db.doc(CP()+'session/state').onSnapshot(s=>{clearTimeout(tm);const prev=L.phase,v=s.exists?s.data():{};L.phase=+v.phase||0;L.open=Array.isArray(v.open)?v.open.filter(x=>GATED.includes(x)):[];L.cc=v.cc===true;const nn=Math.min(NMAX,Math.max(NMIN,+v.n||36));L.n=nn;if(nn!==N){buildDeck(nn);renderDeckContent();draw1();draw4();route()}sessionChanged(prev)},liveErr));
  unsubs.push(db.collection(CP()+'cards').onSnapshot(s=>{clearTimeout(tm);L.cards={};s.docs.forEach(d=>{const v=d.data();if(v&&v.by)L.cards[d.id]=v.by});liveDraw()},liveErr));
  const onSubs=list=>{L.subs={};list.forEach(([id,d])=>{L.subs[id]=d});if(L.subs[L.me]){L.mine=L.subs[L.me];if(!L.touched){L.name=L.mine.name||'';$('#lv-name').value=L.name}}liveDraw();drawBoard()};
  if(L.edit)unsubs.push(db.collection(CP()+'subs').onSnapshot(s=>onSubs(s.docs.map(d=>[d.id,d.data()])),liveErr));
@@ -570,7 +631,7 @@ function submit(ids,btn){if(!L.db)return;if(!L.name){location.hash='live';$('#lv
 async function drawCard(){if(!L.name){$('#lv-say').textContent='Add your name and press Save first.';return}
  if(myCards().length>=3)return;const free=P.map(p=>p.id).filter(i=>!L.cards[i]);
  for(let i=free.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[free[i],free[j]]=[free[j],free[i]]}
- if(!free.length){$('#lv-say').textContent='All 36 cards have been drawn.';return}
+ if(!free.length){$('#lv-say').textContent=`All ${N} cards have been drawn.`;return}
  $('#lv-draw').disabled=true;$('#lv-say').textContent='Shuffling…';let msg='';
  try{for(const n of free.slice(0,8)){try{await L.db.doc(CP()+'cards/'+n).set({by:L.me,at:Date.now()})}catch(e){if(e?.code==='permission-denied')continue;throw e}
   L.cards[n]=L.me;liveDraw();return}
@@ -578,7 +639,7 @@ async function drawCard(){if(!L.name){$('#lv-say').textContent='Add your name an
 const GATED=['cohort','case-control','why-or','twist','practice'],TABN={'cohort':'1 Cohort','case-control':'2 Case-control','why-or':'3 Why OR works','twist':'4 All-nighter twist','practice':'Practice'};
 function classMode(){return !!(L.code&&L.me)}
 function isOpen(id){return !GATED.includes(id)||L.edit||(classMode()&&L.open.includes(id))}
-function setSession(patch){if(!L.db||!L.code)return;return L.db.doc(CP()+'session/state').set({phase:L.phase,open:L.open,...patch}).catch(liveErr)}
+function setSession(patch){if(!L.db||!L.code)return;return L.db.doc(CP()+'session/state').set({phase:L.phase,open:L.open,cc:L.cc,n:L.n,...patch}).catch(liveErr)}
 function toggleTab(id){if(!L.edit)return;setSession({open:L.open.includes(id)?L.open.filter(x=>x!==id):[...L.open,id]})}
 function gate(){GATED.forEach(id=>{const sec=$('#'+id),w=sec.querySelector('.wrap');
   let lm=w.querySelector('.lockmsg');if(!lm){lm=document.createElement('div');lm.className='lockmsg';w.prepend(lm);const tb=document.createElement('div');tb.className='tbar';tb.hidden=true;tb.innerHTML='<span></span><button class="btn ghost" data-tab="'+id+'"></button>';w.prepend(tb)}
@@ -590,7 +651,7 @@ function gate(){GATED.forEach(id=>{const sec=$('#'+id),w=sec.querySelector('.wra
  $$('#nav a').forEach(a=>a.classList.toggle('locked',!isOpen(a.getAttribute('href').slice(1))));
  const stu=classMode()&&!L.edit;$$('main details').forEach(d=>{d.hidden=stu});$('[data-act=fillboard]').hidden=stu;
  if(L.edit&&$('#lv-tabs'))$('#lv-tabs').innerHTML=GATED.map(id=>`<button class="btn ghost" data-tab="${id}" aria-pressed="${L.open.includes(id)}">${TABN[id]}</button>`).join('')}
-function sessionChanged(prev){gate();if(prev===0&&L.phase>=1&&classMode()){draw1();$('#d1').querySelectorAll('.card').forEach(c=>c.classList.remove('rev'));requestAnimationFrame(()=>requestAnimationFrame(()=>$('#d1').querySelectorAll('.card').forEach(c=>c.classList.add('rev'))))}else draw1();draw4();liveDraw()}
+function sessionChanged(prev){gate();if(prev===0&&L.phase>=1&&classMode()){draw1();$('#d1').querySelectorAll('.card').forEach(c=>c.classList.remove('rev'));requestAnimationFrame(()=>requestAnimationFrame(()=>$('#d1').querySelectorAll('.card').forEach(c=>c.classList.add('rev'))))}else draw1();draw2();drawBoard();draw4();liveDraw()}
 function setCode(c){L.code=c;try{localStorage.setItem('outbreak-class',c)}catch(e){}
  try{const u=new URL(location.href);u.searchParams.set('class',c);history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
  joinClass()}
@@ -604,7 +665,7 @@ async function liveAct(a,t){if(!a||!L.db)return;if(a==='teacher')return teacherA
  if(a==='putback'){const m=myCards();if(m.length){await L.db.doc(CP()+'cards/'+m[m.length-1]).delete().catch(liveErr);delete L.cards[m[m.length-1]];liveDraw()}}
  if(a==='suball')submit(Object.keys(QS),t);
  if(a==='reset'){if(Date.now()-resetArm>5000){resetArm=Date.now();t.textContent='Click again to erase class '+L.code;setTimeout(()=>{t.textContent='Reset session'},5000);return}
-  resetArm=0;t.textContent='Erasing…';try{for(const k of Object.keys(L.cards))await L.db.doc(CP()+'cards/'+k).delete();for(const k of Object.keys(L.subs))await L.db.doc(CP()+'subs/'+k).delete();await L.db.doc(CP()+'session/state').set({phase:0,open:[]})}catch(e){liveErr(e)}t.textContent='Reset session'}
+  resetArm=0;t.textContent='Erasing…';try{for(const k of Object.keys(L.cards))await L.db.doc(CP()+'cards/'+k).delete();for(const k of Object.keys(L.subs))await L.db.doc(CP()+'subs/'+k).delete();await L.db.doc(CP()+'session/state').set({phase:0,open:[],cc:false,n:L.n})}catch(e){liveErr(e)}t.textContent='Reset session'}
  if(a==='copycsv'){const rows=[['name','team','cards',...COLS.map(c=>c[1]),'multiple choice']].concat(subRows().map(r=>[r.name,r.team,r.cards,...r.cells.map(c=>c?(c.shown?'used show answers':c.ok?'correct':'incorrect')+' ('+c.v.join(' ; ')+')':''),r.mc]));
   const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
   try{await navigator.clipboard.writeText(csv);t.textContent='Copied'}catch(e){t.textContent='Copy blocked by browser'}setTimeout(()=>{t.textContent='Copy results as CSV'},1800)}}
@@ -613,27 +674,28 @@ function subRows(){return Object.entries(L.subs).filter(([,u])=>u&&u.name).map((
  const cells=COLS.map(([k])=>{const c=k==='cc'?(q['cc'+u.team]||q.ccA||q.ccB||q.ccC):q[k];return c&&Array.isArray(c.v)?{ok:!!c.ok&&!c.shown,shown:!!c.shown,v:c.v.map(String)}:null});
  const m=u.m||{},ans=Object.keys(m).filter(k=>MC[k]);return {name:String(u.name),team:String(u.team||''),cards:cs,cells,mc:ans.length?ans.filter(k=>m[k]===MC[k].ok).length+' / '+ans.length:''}}).sort((a,b)=>a.name.localeCompare(b.name))}
 function liveDraw(){if(!L.db||!L.code||!L.me)return;const mine=myCards(),n=Object.keys(L.cards).length,ps=mine.map(i=>P[i-1]);
- $('#lv-status').textContent=`Class ${L.code}: ${n} of 36 cards drawn, ${PH[L.phase]}.`;
+ $('#lv-status').textContent=`Class ${L.code}: ${n} of ${N} cards drawn, ${PH[L.phase]}.`;
  const flip=L.last===0&&L.phase>=1;
  $('#lv-mycards').innerHTML=ps.map((p,i)=>card(p,{rev:L.phase>=1&&!flip,night:L.phase>=2},i)).join('');
  if(flip)requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#lv-mycards .card').forEach(c=>c.classList.add('rev'))));
  L.last=L.phase;
- $('#lv-draw').disabled=mine.length>=3||n>=36;$('#lv-draw').textContent=mine.length?'Draw another card (max 3)':'Draw a card';$('#lv-back').disabled=!mine.length;
+ $('#lv-draw').disabled=mine.length>=3||n>=N;$('#lv-draw').textContent=mine.length?'Draw another card (max 3)':'Draw a card';$('#lv-back').disabled=!mine.length;
  $('#lv-say').textContent=!ps.length?(L.name?'Press Draw a card.':'Add your name, press Save, then draw a card.'):ps.map(p=>`Card ${p.id}: ${p.e?'Energy drink group':'No energy drink group'}`+(L.phase>=1?(p.d?', you have MFS':', you are well'):'')+(L.phase>=2?(p.a?', you pulled an all-nighter':', no all-nighter'):'')+'.').join(' ')+(L.phase===0?' Move to your group\'s side of the room.':'');
  $('#mine').hidden=!ps.length;$('#mine').textContent=ps.length?'Your card'+(ps.length>1?'s':'')+': '+mine.map(i=>'#'+i).join(', '):'';
  if(!L.edit)return;
- $$('#lv-phase [data-phase]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.phase===L.phase));
- $('#lv-n').textContent=`${n} of 36`;
+ $$('#lv-phase [data-phase]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.phase===L.phase));$('#lv-ccbtn').setAttribute('aria-pressed',L.cc);$('#lv-ccbtn').textContent=L.cc?'Part 2 tables revealed':'4. Reveal Part 2 tables';
+ $('#lv-n').textContent=`${n} of ${N}`;
+ if(document.activeElement!==$('#lv-size'))$('#lv-size').value=N;$('#lv-setsize').disabled=n>0;$('#lv-sizemsg').textContent=n>0?'Class size is locked once cards are drawn (Reset session to change it).':`Deck of ${N}: ${S.sick} with MFS, crude RR ${f2(S.rr)}, OR ${f2(S.or)}, RR = 1.00 inside each all-nighter group.`;
  $('#lv-grid').innerHTML=P.map(p=>{const by=L.cards[p.id],nm=by?(L.subs[by]?.name||'student'):'';return `<div class="slot">${by?card(p,{rev:L.phase>=1,night:L.phase>=2},0):`<div class="card blank" role="img" aria-label="Card ${p.id}, not drawn"><div class="in"><div class="f"><b>${p.id}</b><span class="no">face<br>down</span></div></div></div>`}<small title="${esc(nm)}">${by?esc(nm):'&nbsp;'}</small></div>`}).join('');
  const dr=P.filter(p=>L.cards[p.id]),cnt=(e,d)=>dr.filter(p=>p.e===e&&p.d===d).length;
- $('#lv-tally').innerHTML=L.phase<1?'<div class="empty">Appears when you press "Six months later…".</div>':t22(cnt(1,1),cnt(1,0),cnt(0,1),cnt(0,0))+(n<36?`<p class="ql mute" style="margin-top:8px">Only the ${n} drawn cards are counted, so this differs from the full-class answer key until all 36 are drawn.</p>`:'');
+ $('#lv-tally').innerHTML=L.phase<1?'<div class="empty">Appears when you press "Six months later…".</div>':t22(cnt(1,1),cnt(1,0),cnt(0,1),cnt(0,0))+(n<N?`<p class="ql mute" style="margin-top:8px">Only the ${n} drawn cards are counted, so this differs from the full-class answer key until all ${N} are drawn.</p>`:'');
  const rows=subRows(),agg=COLS.map((c,j)=>{const xs=rows.map(r=>r.cells[j]).filter(Boolean);return xs.length?`${xs.filter(x=>x.ok).length} / ${xs.length} right`:''});
  $('#lv-table').innerHTML=`<thead><tr><th>Student</th><th>Team</th><th>Cards</th>${COLS.map(c=>`<th>${c[1]}</th>`).join('')}<th>Multiple choice</th></tr></thead><tbody><tr><th>Class</th><td>${rows.length}</td><td></td>${agg.map(a=>`<td>${a}</td>`).join('')}<td></td></tr>`+
  (rows.length?rows.map(r=>`<tr><th>${esc(r.name)}</th><td>${esc(r.team)}</td><td>${esc(r.cards)}</td>${r.cells.map(c=>c?`<td class="${c.shown?'mute':c.ok?'ok':'bad'}" title="${esc(c.v.join(', '))}">${c.shown?'used Show answers':c.ok?'✓':'✗'}</td>`:'<td class="mute">–</td>').join('')}<td>${esc(r.mc)}</td></tr>`).join(''):`<tr><td colspan="${COLS.length+4}" class="mute" style="text-align:left">No submissions yet.</td></tr>`)+'</tbody>'}
 /* ---------- routing, events, save ---------- */
-const S=[['briefing','Briefing'],['live','Join class'],['cohort','1 Cohort'],['case-control','2 Case-control'],['why-or','3 Why OR works'],['twist','4 All-nighter twist'],['practice','Practice']];
-$('#nav').innerHTML=S.map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
-function route(){const h=location.hash.slice(1);const id=S.some(s=>s[0]===h)?h:'briefing';
+const TABS=[['briefing','Briefing'],['live','Join class'],['cohort','1 Cohort'],['case-control','2 Case-control'],['why-or','3 Why OR works'],['twist','4 All-nighter twist'],['practice','Practice']];
+$('#nav').innerHTML=TABS.map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
+function route(){const h=location.hash.slice(1);const id=TABS.some(s=>s[0]===h)?h:'briefing';
  $$('main section').forEach(s=>s.classList.toggle('on',s.id===id));$$('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));
  if(id==='why-or'){draw($('#c3'));draw($('#c4'))}}
 function done(id){if(id.startsWith('cc')){board[id.slice(2)]=1;drawBoard();save()}}
@@ -644,6 +706,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(d.team){team=d.team;draw2();save()}
  if(d.sub)submit([d.sub],t);if(d.phase!==undefined&&L.edit&&L.code)setSession({phase:+d.phase});if(d.tab)toggleTab(d.tab);
  const a=d.act;const cm=classMode();if(a==='enrol'&&!cm){st1=1;draw1();save()}if(a==='reveal'){if(!cm)reveal1();else if(L.edit)setSession({phase:Math.max(1,L.phase)})}if(a==='reset1'){if(!cm){st1=0;draw1();save()}else if(L.edit)setSession({phase:0})}
+ if(a==='csv')downloadCSV();if(a==='setsize'&&L.edit&&L.code){const v=Math.round(+$('#lv-size').value);if(!(v>=NMIN&&v<=NMAX)){$('#lv-sizemsg').textContent='Choose a number from 16 to 80.'}else if(Object.keys(L.cards).length){$('#lv-sizemsg').textContent='Cards have been drawn. Reset the session first.'}else setSession({n:v})}
+ if(a==='cctoggle'&&L.edit)setSession({cc:!L.cc});
  if(a==='fillboard'){Object.keys(T).forEach(k=>board[k]=1);drawBoard();save()}
  if(a==='strat'){st4=1;draw4();save()}if(a==='reset4'){st4=0;draw4();save()}
  liveAct(a,t);});
@@ -653,7 +717,7 @@ window.addEventListener('hashchange',route);
 const snap=()=>({st1,st4,team,board:{...board},solved:[...solved]});
 function save(){try{localStorage.setItem('outbreak-cafe',JSON.stringify(snap()))}catch(e){}}
 
-function start(d){if(!d||!Object.keys(d).length){try{d=JSON.parse(localStorage.getItem('outbreak-cafe')||'{}')}catch(e){d={}}}
+function start(d){buildDeck(36);renderDeckContent();if(!d||!Object.keys(d).length){try{d=JSON.parse(localStorage.getItem('outbreak-cafe')||'{}')}catch(e){d={}}}
  st1=d.st1||0;st4=d.st4||0;team=d.team||'A';Object.assign(board,d.board||{});(d.solved||[]).forEach(x=>solved.add(x));
  total=Object.keys(QS).length+Object.keys(MC).length;
  warm();draw1();draw2();drawBoard();draw4();chart($('#c3'),c3);chart($('#c4'),c4);upd3();upd4();route();score();gate();live().catch(liveErr)}

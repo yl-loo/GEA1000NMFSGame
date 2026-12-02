@@ -96,6 +96,13 @@ thead th{font-size:14px;color:var(--mute);font-weight:600}
 .opt.wrong{border-color:var(--sick);background:color-mix(in srgb,var(--sick) 10%,var(--bg))}
 .mfb{font-size:15px;margin-top:8px;max-width:68ch}
 .board td{font:700 18px Archivo,sans-serif}
+.cboard{background:var(--can);color:var(--canink);border-radius:16px;padding:18px 20px;margin-top:28px}
+.cboard h3{margin:0 0 4px;font-size:26px;font-weight:900}
+.cboard .board td{font-size:26px;border-color:rgba(22,23,28,.25)}
+.cboard .board th{color:var(--canink);border-color:rgba(22,23,28,.25);font-size:16px}
+.cboard .board td.flat{background:#fff8c2}
+.cboard .btn.ghost{color:var(--canink);border-color:var(--canink)}
+.cboard .panel{background:#fffdf0;color:var(--canink);border-color:rgba(22,23,28,.2)}
 .board td.flat{background:color-mix(in srgb,var(--can) 35%,transparent)}
 .board .wait{color:var(--mute);font:500 14px Inter,sans-serif}
 .big{display:flex;flex-wrap:wrap;gap:12px 28px;margin:10px 0}
@@ -243,7 +250,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 
 <!-- PART 1 -->
 <section id="cohort" class="band"><div class="wrap">
-<h2>Part 1: Follow the volunteers forward</h2>
+<h2>Part 1: Follow the cohort</h2>
 <p class="lede" style="margin-top:10px">A cohort study enrols people by <b>exposure</b>, before anyone knows who will get sick, then follows them forward.</p>
 <div class="btns"><button class="btn go" data-act="enrol" id="b-enrol">Enrol by exposure</button><button class="btn" data-act="reveal" id="b-reveal" disabled>Six months later…</button><button class="btn ghost" data-act="reset1">Reset</button></div>
 <p class="say" id="say1" aria-live="polite">36 volunteers. Nobody has MFS yet. Sort them by what they drink.</p>
@@ -252,6 +259,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div><h3>Your 2×2 table</h3><div id="t1"><div class="empty">The table fills in once outcomes are revealed.</div></div></div>
 <div><h3>Calculate</h3><div id="q1"></div></div>
 </div>
+<h3>Test yourself!</h3>
 <div id="m1"></div>
 <details><summary>Facilitator notes (15 min)</summary><ul>
 <li>Say out loud: "We enrolled you based on your exposure, before we knew who'd get sick. That's a cohort study."</li>
@@ -282,12 +290,16 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div class="tbar" id="cc-bar" hidden><span id="cc-bartxt"></span><button class="btn ghost" data-act="cctoggle" id="cc-btn"></button></div></div>
 </div>
 <h3>Calculate</h3>
-<p class="ql">Open the file in Excel or Google Sheets and count. Use a pivot table, COUNTIFS or a filter. Ignore the columns you don't need. Your four counts from the table above are checked together with these.</p>
+<p class="ql">Open the file in Excel or Google Sheets and count. Use a pivot table, COUNTIFS or a filter. Ignore the columns you don't need. Your four counts from the table above are checked together with these. Give answers to 2 decimal places.</p>
 <div id="q2"></div>
+<div class="cboard" id="ccboard">
 <h3>Class board</h3>
+<p class="ql" style="margin:0 0 6px">All three teams side by side. Same 40 cases, different numbers of controls.</p>
 <div class="scroll"><table class="board" id="board"></table></div>
 <div class="btns"><button class="btn ghost" data-act="fillboard">Fill in all teams</button></div>
-<div class="panel" style="margin-top:12px"><b>Discussion:</b> Team A and Team C enrolled very different numbers of controls. Why is their odds ratio exactly the same, while their "relative risks" aren't? Struggle with it for a minute, then go to Part 3.</div>
+<div class="panel" style="margin-top:12px"><b>Discussion:</b> Team A and Team C enrolled very different numbers of controls. Why is their odds ratio exactly the same, while their risk ratios aren't? Struggle with it for a minute, then go to Part 3.</div>
+</div>
+<h3>Test yourself!</h3>
 <div id="m2"></div>
 <details><summary>Facilitator notes (15 min)</summary><ul>
 <li>Every team has the same 40 cases (20 drank, 20 did not). Controls are 1:1, 1:2 or 1:3 (40, 80, 120), always 3 drank : 5 did not, so every team gets OR = 5/3 exactly while the "RR" moves: 1.29, 1.40, 1.46.</li>
@@ -335,7 +347,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <!-- PART 4 -->
 <section id="twist" class="band"><div class="wrap">
 <h2>Part 4: The all-nighter twist</h2>
-<p class="lede" style="margin-top:10px">Same <span class="vN">36</span> cards, same crude RR of <span class="vRR">1.40</span> from Part 1. Does that mean the drink causes MFS? A skeptic says: "I bet people who pull all-nighters drink more energy drinks <i>and</i> get sicker, regardless of the drink." Every card also records whether that student pulled an all-nighter this week.</p>
+<p class="lede" style="margin-top:10px">Same <span class="vN">36</span> cards, same crude RR of <span class="vRR">1.40</span> from Part 1. Do people who consume energy drinks tend to have MFS? A skeptic says: "I bet people who pull all-nighters drink more energy drinks <i>and</i> get sicker, regardless of the drink." Every card also records whether that student pulled an all-nighter this week.</p>
 <div id="m4a"></div>
 <div class="tbar" id="an-bar" hidden><span id="an-txt"></span><button class="btn ghost" data-act="antoggle" id="an-btn"></button></div>
 <div class="btns"><button class="btn go" data-act="strat" id="b-strat">Stratify by all-nighter</button><button class="btn ghost" data-act="reset4">Un-sort</button></div>
@@ -351,8 +363,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div><p><b>1. Linked to the exposure?</b> Share who drink the energy drink:</p><div class="bars" id="bars1"></div></div>
 <div><p><b>2. Linked to the outcome, even without the drink?</b> MFS among non-drinkers:</p><div class="bars" id="bars2"></div></div>
 </div>
-<p><b>3. Not on the causal pathway.</b> The drink does not cause the all-nighter; the all-nighter comes first. If it were the other way round (drink → poor sleep → MFS) it would be a <b>mediator</b>, not a confounder.</p>
-<div id="m4b"></div>
+
 </div>
 <details><summary>Facilitator notes (20–25 min)</summary><ul>
 <li>Students physically re-sort: first by all-nighter yes/no, then by exposure within each, giving 4 subgroups.</li>
@@ -466,15 +477,14 @@ function renderDeckContent(){const A=S.all,rr=f2(S.rr),or=f2(S.or),Y=S.Y,Q=S.Nn;
  {l:'Odds (drinkers)',ans:S.oE,hint:'Odds = with MFS ÷ without MFS.'},
  {l:'Odds (non-drinkers)',ans:S.oU,hint:`${A.c} with MFS, ${A.d} without.`},
  {l:'Odds ratio',ans:S.or,hint:'Odds of drinkers ÷ odds of non-drinkers, or ad/bc.'}]);
- $('#m1').innerHTML=mcq('m1a',`Which sentence correctly interprets RR = ${rr}?`,[`Drinkers had ${rr} times the risk of MFS, a ${pc(S.rr)}% higher risk`,`Drinkers had ${rr} times the odds of MFS`,`Drinkers had a ${pc(S.rr)}% lower risk of MFS`,`${Math.round(S.rr*100)}% of drinkers developed MFS`],0,`RR compares risks: ${rr} times the risk, i.e. (${rr} − 1) × 100 = ${pc(S.rr)}% higher. The OR of ${or} would read "${or} times the odds, ${pc(S.or)}% higher odds". Same data, different numbers, so RR and OR are not interchangeable.`)
- +mcq('m1b','In this cohort, which measures are valid?',['Only RR','Only OR','Both RR and OR'],2,'We enrolled by exposure and watched who got sick, so true risk is observable. Both work; RR is easier to interpret.');
+ $('#m1').innerHTML=mcq('m1a',`1. Which sentence correctly interprets RR = ${rr}?`,[`Drinkers had ${rr} times the risk of MFS, a ${pc(S.rr)}% higher risk`,`Drinkers had ${rr} times the odds of MFS`,`Drinkers had a ${pc(S.rr)}% lower risk of MFS`,`${Math.round(S.rr*100)}% of drinkers developed MFS`],0,`RR compares risks: ${rr} times the risk, i.e. (${rr} − 1) × 100 = ${pc(S.rr)}% higher. The OR of ${or} would read "${or} times the odds, ${pc(S.or)}% higher odds". Same data, different numbers, so RR and OR are not interchangeable.`)
+ +mcq('m1b','2. In this cohort, which measures are valid?',['Only RR','Only OR','Both RR and OR'],2,'We enrolled by exposure and watched who got sick, so true risk is observable. Both work; RR is easier to interpret.');
  $('#m4a').innerHTML=mcq('m4p','Predict: within each group (all-nighters, and everyone else), will the drink still look harmful?',[`Yes, RR will still be about ${rr} in both`,'It will look even worse','The association may shrink or vanish'],2,'Let us see. If the all-nighters explain the link, the effect should weaken inside each stratum.');
  $('#t4a').innerHTML=t22(Y.a,Y.b,Y.c,Y.d);$('#t4b').innerHTML=t22(Q.a,Q.b,Q.c,Q.d);
  const rk=(x,n)=>x/n;
  $('#q4a').innerHTML=qs('s4a',[{l:'Risk (drinkers)',ans:rk(Y.a,Y.a+Y.b)},{l:'Risk (non-drinkers)',ans:rk(Y.c,Y.c+Y.d)},{l:'Risk ratio',ans:rk(Y.a,Y.a+Y.b)/rk(Y.c,Y.c+Y.d)}]);
  $('#q4b').innerHTML=qs('s4b',[{l:'Risk (drinkers)',ans:rk(Q.a,Q.a+Q.b)},{l:'Risk (non-drinkers)',ans:rk(Q.c,Q.c+Q.d)},{l:'Risk ratio',ans:rk(Q.a,Q.a+Q.b)/rk(Q.c,Q.c+Q.d)}]);
- $('#m4b').innerHTML=mcq('m4c','So, does the energy drink cause MFS in this population?',[`Yes, crude RR = ${rr}`,`No: within each stratum RR = 1.00, the crude ${rr} was produced by the all-nighter confounder`,'Cannot tell from any of this'],1,'The whole crude association was manufactured by the third variable. All-nighters drink more and get sick more, independently of the drink.')
- +mcq('m4d','A new study suggests: energy drink → poor sleep → MFS. In that story, poor sleep is a…',['Confounder','Mediator','Outcome'],1,'It sits on the causal pathway from exposure to outcome, so it is a mediator. Adjusting for a mediator would hide a real effect.');
+
  const pct=x=>(Math.round(x*1000)/10)+'%',bar=(l,x,r)=>`<div class="bar ${r||''}"><span>${l}</span><i style="width:${x*100}%"></i><b>${pct(x)}</b></div>`;
  const nY=Y.a+Y.b+Y.c+Y.d,nN=Q.a+Q.b+Q.c+Q.d;
  $('#bars1').innerHTML=bar('All-nighters',(Y.a+Y.b)/nY)+bar('Others',(Q.a+Q.b)/nN);
@@ -498,10 +508,8 @@ Object.keys(T).forEach(k=>{const t=T[k],rr=(CA/(CA+t.b))/(CU/(CU+t.d));t.rr=rr;
  {l:'b: controls who drank',ans:t.b,int:true,hint:'Count rows where status is Control and energy_drink is Yes.'},
  {l:'c: cases who did not drink',ans:CU,int:true,hint:'Status Case, energy_drink No.'},
  {l:'d: controls who did not drink',ans:t.d,int:true,hint:'Status Control, energy_drink No.'},
- {l:'"Risk" among drinkers: a ÷ (a + b)',ans:CA/(CA+t.b),hint:'Cases who drank ÷ everyone in your sample who drank.'},
- {l:'"Risk" among non-drinkers: c ÷ (c + d)',ans:CU/(CU+t.d),hint:'Same idea for non-drinkers.'},
- {l:'"Relative risk"',ans:rr,hint:'Divide the two "risks".'},
- {l:'Odds ratio: ad ÷ bc',ans:(CA*t.d)/(t.b*CU),hint:'(a × d) ÷ (b × c).'}])});
+ {l:'Risk ratio',ans:rr,hint:'Work out the proportion with MFS among drinkers and among non-drinkers in your table, then divide.'},
+ {l:'Odds ratio',ans:(CA*t.d)/(t.b*CU),hint:'Compare the odds in the two groups of your table.'}])});
 $('#q2').innerHTML=Object.keys(T).map(k=>`<div data-k="${k}">${T[k].html}</div>`).join('');
 $$('#q2 .qset').forEach(q=>[...q.querySelectorAll('.q')].slice(0,4).forEach(l=>l.classList.add('hid')));
 /* case files: same rows for everyone on a team (seeded) */
@@ -523,7 +531,7 @@ function draw2(){const t=T[team],rows=caseRows(team);
  $('#prevn').textContent=`First 6 of ${rows.length} rows.`;if(draw2.last!==team)$('#csvmsg').textContent='';draw2.last=team;
  const op=ccOpen();$('#t2real').hidden=!op;$('#t2wait').hidden=op;$('#t2').innerHTML=op?t22(CA,t.b,CU,t.d,{cols:['Cases','Controls'],fix:true}):'';
  mineTable();
- const ed=classMode()&&L.edit;$('#cc-bar').hidden=!ed;if(ed){$('#cc-bartxt').textContent=L.cc?'Students in class '+L.code+' can see the 2×2 tables and class board.':'Students cannot see the 2×2 tables or class board yet.';$('#cc-btn').textContent=L.cc?'Hide them again':'Reveal 2×2 tables'}
+ const ed=classMode()&&L.edit;$('#cc-bar').hidden=!ed;if(ed){$('#cc-bartxt').textContent=L.cc?'Students in class '+L.code+' can see the actual 2×2 table, class board and discussion.':'Students cannot see the actual 2×2 table, class board or discussion yet.';$('#cc-btn').textContent=L.cc?'Hide them again':'Reveal 2×2 tables'}
  $$('#q2>[data-k]').forEach(d=>{d.hidden=d.dataset.k!==team})}
 /* fill-in table: its 4 boxes are the a, b, c, d answers of this team's question set */
 function mineTable(){const id='cc'+team,v=i=>$('#'+id+'-'+i),cell=(i)=>`<td><input class="cell" inputmode="numeric" autocomplete="off" data-link="${i}" aria-label="${['Cases who drank','Controls who drank','Cases who did not drink','Controls who did not drink'][i]}" value="${esc(v(i).value)}" data-st="${v(i).dataset.st||''}"></td>`;
@@ -532,9 +540,9 @@ function mineTable(){const id='cc'+team,v=i=>$('#'+id+'-'+i),cell=(i)=>`<td><inp
 function mineTotals(){const id='cc'+team,n=i=>{const x=parseInt($('#'+id+'-'+i).value,10);return isNaN(x)?null:x},sum=(...a)=>a.some(x=>x===null)?'':a.reduce((p,q)=>p+q,0);
  const [a,b,c,d]=[0,1,2,3].map(n);$('#mt-r1').textContent=sum(a,b);$('#mt-r2').textContent=sum(c,d);$('#mt-c1').textContent=sum(a,c);$('#mt-c2').textContent=sum(b,d);$('#mt-all').textContent=sum(a,b,c,d)}
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('#t2mine input.cell'))return;const h=$('#cc'+team+'-'+el.dataset.link);h.value=el.value;h.dataset.st='';el.dataset.st='';mineTotals()});
-function drawBoard(){if(classMode()&&!L.edit){if(!L.cc){$('#board').innerHTML='<tbody><tr><td class="wait" style="text-align:left">The class board appears when your tutor reveals the tables.</td></tr></tbody>';return}Object.keys(T).forEach(k=>board[k]=1)}if(L.edit)Object.keys(T).forEach(k=>{if(Object.values(L.subs).some(u=>u?.q?.['cc'+k]?.ok))board[k]=1});$('#board').innerHTML=`<thead><tr><th>Team</th><th>Controls</th><th>"Relative risk"</th><th>Odds ratio</th></tr></thead><tbody>${Object.keys(T).map(k=>{const t=T[k],b=board[k];return `<tr><th>Team ${k}</th><td>${t.n} (${t.b} / ${t.d})</td>${b?`<td>${f2(t.rr)}</td><td class="flat">1.67</td>`:'<td class="wait" colspan="2">waiting for team</td>'}</tr>`}).join('')}</tbody>`}
-$('#m2').innerHTML=mcq('m2a','Team B found 20 of 50 sampled drinkers had MFS. Is 0.40 the risk of MFS for drinkers?',['Yes, 20 ÷ 50 is the risk','No: it is just a proportion within this sample, set by how many controls we chose'],1,'The study did not start with 50 disease-free drinkers and follow them. Change the number of controls and this "risk" changes, as the board shows.')
- +mcq('m2b','So what should a case-control study report?',['Relative risk','Odds ratio','Either, they agree'],1,'Only the OR is the same for every team, because ad/bc does not depend on how many controls you sample.');
+function drawBoard(){const hide=classMode()&&!L.edit&&!L.cc;$('#ccboard').hidden=hide;if(hide)return;if(classMode()&&!L.edit)Object.keys(T).forEach(k=>board[k]=1);if(L.edit)Object.keys(T).forEach(k=>{if(Object.values(L.subs).some(u=>u?.q?.['cc'+k]?.ok))board[k]=1});$('#board').innerHTML=`<thead><tr><th>Team</th><th>Controls</th><th>Risk ratio</th><th>Odds ratio</th></tr></thead><tbody>${Object.keys(T).map(k=>{const t=T[k],b=board[k];return `<tr><th>Team ${k}</th><td>${t.n} (${t.b} / ${t.d})</td>${b?`<td>${f2(t.rr)}</td><td class="flat">1.67</td>`:'<td class="wait" colspan="2">waiting for team</td>'}</tr>`}).join('')}</tbody>`}
+$('#m2').innerHTML=mcq('m2a','1. Team B found 20 of 50 sampled drinkers had MFS. Is 0.40 the risk of MFS for drinkers?',['Yes, 20 ÷ 50 is the risk','No: it is just a proportion within this sample, set by how many controls we chose'],1,'The study did not start with 50 disease-free drinkers and follow them. Change the number of controls and this "risk" changes, as the board shows.')
+ +mcq('m2b','2. So what should a case-control study report?',['Relative risk','Odds ratio','Either, they agree'],1,'Only the OR is the same for every team, because ad/bc does not depend on how many controls you sample.');
 /* ---------- part 3 charts ---------- */
 const charts=[];
 function chart(svg,cfg){svg._c=cfg;charts.push(svg);ro.observe(svg)}

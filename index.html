@@ -228,7 +228,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div class="panel" id="lv-teach" hidden>
 <h3 style="margin-top:0">Instructor controls</h3>
 <p class="ql">Students' cards flip on their own screens when you move the phase on. Undrawn cards stay face down here, so this panel is safe to project. Everything here applies to this class code only. Students only see their own card and answers.</p>
-<div class="btns seg" id="lv-phase"><button class="btn ghost" data-act="cctoggle" id="lv-ccbtn" style="order:9">Reveal Part 2 tables</button><button class="btn ghost" data-phase="0">1. Draw cards</button><button class="btn ghost" data-phase="1">2. Six months later…</button><button class="btn ghost" data-phase="2">3. Reveal all-nighters</button></div>
+<div class="btns seg" id="lv-phase"><button class="btn ghost" data-act="cctoggle" id="lv-ccbtn" style="order:9">Reveal Part 2 tables</button><button class="btn ghost" data-act="cbtoggle" id="lv-cbbtn" style="order:10">5. Reveal class board</button><button class="btn ghost" data-phase="0">1. Draw cards</button><button class="btn ghost" data-phase="1">2. Six months later…</button><button class="btn ghost" data-phase="2">3. Reveal all-nighters</button></div>
 <p class="ql" style="margin:14px 0 0"><b>Class size</b> (cards in the deck, 16 to 80)</p>
 <div class="btns"><input id="lv-size" type="number" min="16" max="80" inputmode="numeric" style="width:96px;font:600 16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><button class="btn ghost" data-act="setsize" id="lv-setsize">Set class size</button></div>
 <p class="ql mute" id="lv-sizemsg" style="margin:0"></p>
@@ -292,6 +292,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <h3>Calculate</h3>
 <p class="ql">Open the file in Excel or Google Sheets and count. Use a pivot table, COUNTIFS or a filter. Ignore the columns you don't need. Your four counts from the table above are checked together with these. Give answers to 2 decimal places.</p>
 <div id="q2"></div>
+<div class="tbar" id="cb-bar" hidden style="margin-top:28px"><span id="cb-txt"></span><button class="btn ghost" data-act="cbtoggle" id="cb-btn"></button></div>
 <div class="cboard" id="ccboard">
 <h3>Class board</h3>
 <p class="ql" style="margin:0 0 6px">All three teams side by side. Same 40 cases, different numbers of controls.</p>
@@ -303,7 +304,7 @@ nav a.locked{color:var(--mute);border-style:dashed}
 <div id="m2"></div>
 <details><summary>Facilitator notes (15 min)</summary><ul>
 <li>Every team has the same 40 cases (20 drank, 20 did not). Controls are 1:1, 1:2 or 1:3 (40, 80, 120), always 3 drank : 5 did not, so every team gets OR = 5/3 exactly while the "RR" moves: 1.29, 1.40, 1.46.</li>
-<li>Students only see the 2×2 table and the class board after you press "Reveal 2×2 tables". Until then they must build it from the CSV.</li>
+<li>Students build their own table from the CSV. They see the actual 2×2 table only after "Reveal 2×2 table", and the class board and discussion only after "Reveal class board".</li>
 <li>Key line: 20/35 is a proportion within <i>this sample</i>, not anyone's risk of MFS.</li></ul></details>
 <div class="next"><a class="btn ghost" href="#cohort">Back</a><a class="btn go" href="#why-or">Part 3: why OR survives</a></div>
 </div></section>
@@ -531,7 +532,7 @@ function draw2(){const t=T[team],rows=caseRows(team);
  $('#prevn').textContent=`First 6 of ${rows.length} rows.`;if(draw2.last!==team)$('#csvmsg').textContent='';draw2.last=team;
  const op=ccOpen();$('#t2real').hidden=!op;$('#t2wait').hidden=op;$('#t2').innerHTML=op?t22(CA,t.b,CU,t.d,{cols:['Cases','Controls'],fix:true}):'';
  mineTable();
- const ed=classMode()&&L.edit;$('#cc-bar').hidden=!ed;if(ed){$('#cc-bartxt').textContent=L.cc?'Students in class '+L.code+' can see the actual 2×2 table, class board and discussion.':'Students cannot see the actual 2×2 table, class board or discussion yet.';$('#cc-btn').textContent=L.cc?'Hide them again':'Reveal 2×2 tables'}
+ const ed=classMode()&&L.edit;$('#cc-bar').hidden=!ed;if(ed){$('#cc-bartxt').textContent=L.cc?'Students in class '+L.code+' can see the actual 2×2 table.':'Students cannot see the actual 2×2 table yet.';$('#cc-btn').textContent=L.cc?'Hide it again':'Reveal 2×2 table'}
  $$('#q2>[data-k]').forEach(d=>{d.hidden=d.dataset.k!==team})}
 /* fill-in table: its 4 boxes are the a, b, c, d answers of this team's question set */
 function mineTable(){const id='cc'+team,v=i=>$('#'+id+'-'+i),cell=(i)=>`<td><input class="cell" inputmode="numeric" autocomplete="off" data-link="${i}" aria-label="${['Cases who drank','Controls who drank','Cases who did not drink','Controls who did not drink'][i]}" value="${esc(v(i).value)}" data-st="${v(i).dataset.st||''}"></td>`;
@@ -540,7 +541,8 @@ function mineTable(){const id='cc'+team,v=i=>$('#'+id+'-'+i),cell=(i)=>`<td><inp
 function mineTotals(){const id='cc'+team,n=i=>{const x=parseInt($('#'+id+'-'+i).value,10);return isNaN(x)?null:x},sum=(...a)=>a.some(x=>x===null)?'':a.reduce((p,q)=>p+q,0);
  const [a,b,c,d]=[0,1,2,3].map(n);$('#mt-r1').textContent=sum(a,b);$('#mt-r2').textContent=sum(c,d);$('#mt-c1').textContent=sum(a,c);$('#mt-c2').textContent=sum(b,d);$('#mt-all').textContent=sum(a,b,c,d)}
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('#t2mine input.cell'))return;const h=$('#cc'+team+'-'+el.dataset.link);h.value=el.value;h.dataset.st='';el.dataset.st='';mineTotals()});
-function drawBoard(){const hide=classMode()&&!L.edit&&!L.cc;$('#ccboard').hidden=hide;if(hide)return;if(classMode()&&!L.edit)Object.keys(T).forEach(k=>board[k]=1);if(L.edit)Object.keys(T).forEach(k=>{if(Object.values(L.subs).some(u=>u?.q?.['cc'+k]?.ok))board[k]=1});$('#board').innerHTML=`<thead><tr><th>Team</th><th>Controls</th><th>Risk ratio</th><th>Odds ratio</th></tr></thead><tbody>${Object.keys(T).map(k=>{const t=T[k],b=board[k];return `<tr><th>Team ${k}</th><td>${t.n} (${t.b} / ${t.d})</td>${b?`<td>${f2(t.rr)}</td><td class="flat">1.67</td>`:'<td class="wait" colspan="2">waiting for team</td>'}</tr>`}).join('')}</tbody>`}
+function drawBoard(){const ed=classMode()&&L.edit;$('#cb-bar').hidden=!ed;if(ed){$('#cb-txt').textContent=L.cb?'Students in class '+L.code+' can see the class board and discussion.':'Students cannot see the class board or discussion yet.';$('#cb-btn').textContent=L.cb?'Hide class board again':'Reveal class board'}
+ const hide=classMode()&&!L.edit&&!L.cb;$('#ccboard').hidden=hide;if(hide)return;if(classMode()&&!L.edit)Object.keys(T).forEach(k=>board[k]=1);if(L.edit)Object.keys(T).forEach(k=>{if(Object.values(L.subs).some(u=>u?.q?.['cc'+k]?.ok))board[k]=1});$('#board').innerHTML=`<thead><tr><th>Team</th><th>Controls</th><th>Risk ratio</th><th>Odds ratio</th></tr></thead><tbody>${Object.keys(T).map(k=>{const t=T[k],b=board[k];return `<tr><th>Team ${k}</th><td>${t.n} (${t.b} / ${t.d})</td>${b?`<td>${f2(t.rr)}</td><td class="flat">1.67</td>`:'<td class="wait" colspan="2">waiting for team</td>'}</tr>`}).join('')}</tbody>`}
 $('#m2').innerHTML=mcq('m2a','1. Team B found 20 of 50 sampled drinkers had MFS. Is 0.40 the risk of MFS for drinkers?',['Yes, 20 ÷ 50 is the risk','No: it is just a proportion within this sample, set by how many controls we chose'],1,'The study did not start with 50 disease-free drinkers and follow them. Change the number of controls and this "risk" changes, as the board shows.')
  +mcq('m2b','2. So what should a case-control study report?',['Relative risk','Odds ratio','Either, they agree'],1,'Only the OR is the same for every team, because ad/bc does not depend on how many controls you sample.');
 /* ---------- part 3 charts ---------- */
@@ -593,7 +595,7 @@ const DN=['Cohort, use RR','Case-control, use OR','RCT, use RR'];
 $('#pc').innerHTML=CH.map(([s,k],i)=>mcq('ch'+i,`${i+1}. ${s}`,DN,k,['Starts with exposure, follows forward: cohort, RR.','Selected by outcome: case-control, OR.','Random assignment, followed forward: RCT, RR.'][k])).join('');
 
 /* ---------- live class (shared db) ---------- */
-const L={n:36,cc:false,open:[],code:'',user:null,db:null,me:null,edit:false,phase:0,cards:{},subs:{},mine:null,team:'A',name:'',touched:false,last:-1};
+const L={n:36,cc:false,cb:false,open:[],code:'',user:null,db:null,me:null,edit:false,phase:0,cards:{},subs:{},mine:null,team:'A',name:'',touched:false,last:-1};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PH=['drawing cards','outcomes revealed','all-nighters revealed'];
 let subQ=Promise.resolve();
@@ -632,7 +634,7 @@ function startLive(u){L.user=u;
  $('#lv-code').hidden=false;$('#lv-newcode').hidden=!L.edit;gate();$('#lv-copylink').hidden=!L.edit;
  joinClass()}
 function joinClass(){unsubs.forEach(f=>f());unsubs=[];
- L.cards={};L.subs={};L.mine=null;L.touched=false;L.last=-1;L.phase=0;L.open=[];L.cc=false;L.n=36;if(N!==36){buildDeck(36);renderDeckContent()}L.name='';L.team='A';$('#lv-name').value='';
+ L.cards={};L.subs={};L.mine=null;L.touched=false;L.last=-1;L.phase=0;L.open=[];L.cc=false;L.cb=false;L.n=36;if(N!==36){buildDeck(36);renderDeckContent()}L.name='';L.team='A';$('#lv-name').value='';
  $('#lv-codein').value=L.code;
  const on=!!(L.me&&L.code);
  $('#lv-student').hidden=!on;$$('.live-only').forEach(e=>e.hidden=!on);$('#lv-teach').hidden=!(on&&L.edit);$('#lv-subs').hidden=!(on&&L.edit);$('#lv-copylink').hidden=!(on&&L.edit);
@@ -641,7 +643,7 @@ function joinClass(){unsubs.forEach(f=>f());unsubs=[];
  gate();draw1();draw2();drawBoard();draw4();
  if(!on){$('#lv-status').textContent=L.me?'Enter your class code to join.':'Connecting to the class…';return}
  const db=L.db,tm=setTimeout(()=>{$('#lv-status').textContent='Still trying to reach the class. Check your connection.'},10000);
- unsubs.push(db.doc(CP()+'session/state').onSnapshot(s=>{clearTimeout(tm);const prev=L.phase,v=s.exists?s.data():{};L.phase=+v.phase||0;L.open=Array.isArray(v.open)?v.open.filter(x=>GATED.includes(x)):[];L.cc=v.cc===true;const nn=Math.min(NMAX,Math.max(NMIN,+v.n||36));L.n=nn;if(nn!==N){buildDeck(nn);renderDeckContent();draw1();draw4();route()}sessionChanged(prev)},liveErr));
+ unsubs.push(db.doc(CP()+'session/state').onSnapshot(s=>{clearTimeout(tm);const prev=L.phase,v=s.exists?s.data():{};L.phase=+v.phase||0;L.open=Array.isArray(v.open)?v.open.filter(x=>GATED.includes(x)):[];L.cc=v.cc===true;L.cb=v.cb===true;const nn=Math.min(NMAX,Math.max(NMIN,+v.n||36));L.n=nn;if(nn!==N){buildDeck(nn);renderDeckContent();draw1();draw4();route()}sessionChanged(prev)},liveErr));
  unsubs.push(db.collection(CP()+'cards').onSnapshot(s=>{clearTimeout(tm);L.cards={};s.docs.forEach(d=>{const v=d.data();if(v&&v.by)L.cards[d.id]=v.by});liveDraw()},liveErr));
  const onSubs=list=>{L.subs={};list.forEach(([id,d])=>{L.subs[id]=d});if(L.subs[L.me]){L.mine=L.subs[L.me];if(!L.touched){L.name=L.mine.name||'';$('#lv-name').value=L.name}}liveDraw();drawBoard()};
  if(L.edit)unsubs.push(db.collection(CP()+'subs').onSnapshot(s=>onSubs(s.docs.map(d=>[d.id,d.data()])),liveErr));
@@ -666,7 +668,7 @@ async function drawCard(){if(!L.name){$('#lv-say').textContent='Add your name an
 const GATED=['cohort','case-control','why-or','twist','practice'],TABN={'cohort':'1 Cohort','case-control':'2 Case-control','why-or':'3 Why OR works','twist':'4 All-nighter twist','practice':'Practice'};
 function classMode(){return !!(L.code&&L.me)}
 function isOpen(id){return !GATED.includes(id)||L.edit||(classMode()&&L.open.includes(id))}
-function setSession(patch){if(!L.db||!L.code)return;return L.db.doc(CP()+'session/state').set({phase:L.phase,open:L.open,cc:L.cc,n:L.n,...patch}).catch(liveErr)}
+function setSession(patch){if(!L.db||!L.code)return;return L.db.doc(CP()+'session/state').set({phase:L.phase,open:L.open,cc:L.cc,cb:L.cb,n:L.n,...patch}).catch(liveErr)}
 function toggleTab(id){if(!L.edit)return;setSession({open:L.open.includes(id)?L.open.filter(x=>x!==id):[...L.open,id]})}
 function gate(){GATED.forEach(id=>{const sec=$('#'+id),w=sec.querySelector('.wrap');
   let lm=w.querySelector('.lockmsg');if(!lm){lm=document.createElement('div');lm.className='lockmsg';w.prepend(lm);const tb=document.createElement('div');tb.className='tbar';tb.hidden=true;tb.innerHTML='<span></span><button class="btn ghost" data-tab="'+id+'"></button>';w.prepend(tb)}
@@ -692,7 +694,7 @@ async function liveAct(a,t){if(!a||!L.db)return;if(a==='teacher')return teacherA
  if(a==='putback'){const m=myCards();if(m.length){await L.db.doc(CP()+'cards/'+m[m.length-1]).delete().catch(liveErr);delete L.cards[m[m.length-1]];liveDraw()}}
  if(a==='suball')submit(Object.keys(QS),t);
  if(a==='reset'){if(Date.now()-resetArm>5000){resetArm=Date.now();t.textContent='Click again to erase class '+L.code;setTimeout(()=>{t.textContent='Reset session'},5000);return}
-  resetArm=0;t.textContent='Erasing…';try{for(const k of Object.keys(L.cards))await L.db.doc(CP()+'cards/'+k).delete();for(const k of Object.keys(L.subs))await L.db.doc(CP()+'subs/'+k).delete();await L.db.doc(CP()+'session/state').set({phase:0,open:[],cc:false,n:L.n})}catch(e){liveErr(e)}t.textContent='Reset session'}
+  resetArm=0;t.textContent='Erasing…';try{for(const k of Object.keys(L.cards))await L.db.doc(CP()+'cards/'+k).delete();for(const k of Object.keys(L.subs))await L.db.doc(CP()+'subs/'+k).delete();await L.db.doc(CP()+'session/state').set({phase:0,open:[],cc:false,cb:false,n:L.n})}catch(e){liveErr(e)}t.textContent='Reset session'}
  if(a==='copycsv'){const rows=[['name','team','cards',...COLS.map(c=>c[1]),'multiple choice']].concat(subRows().map(r=>[r.name,r.team,r.cards,...r.cells.map(c=>c?(c.shown?'used show answers':c.ok?'correct':'incorrect')+' ('+c.v.join(' ; ')+')':''),r.mc]));
   const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n');
   try{await navigator.clipboard.writeText(csv);t.textContent='Copied'}catch(e){t.textContent='Copy blocked by browser'}setTimeout(()=>{t.textContent='Copy results as CSV'},1800)}}
@@ -710,7 +712,7 @@ function liveDraw(){if(!L.db||!L.code||!L.me)return;const mine=myCards(),n=Objec
  $('#lv-say').textContent=!ps.length?(L.name?'Press Draw a card.':'Add your name, press Save, then draw a card.'):ps.map(p=>`Card ${p.id}: ${p.e?'Energy drink group':'No energy drink group'}`+(L.phase>=1?(p.d?', you have MFS':', you are well'):'')+(L.phase>=2?(p.a?', you pulled an all-nighter':', no all-nighter'):'')+'.').join(' ')+(L.phase===0?' Move to your group\'s side of the room.':'');
  $('#mine').hidden=!ps.length;$('#mine').textContent=ps.length?'Your card'+(ps.length>1?'s':'')+': '+mine.map(i=>'#'+i).join(', '):'';
  if(!L.edit)return;
- $$('#lv-phase [data-phase]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.phase===L.phase));$('#lv-ccbtn').setAttribute('aria-pressed',L.cc);$('#lv-ccbtn').textContent=L.cc?'Part 2 tables revealed':'4. Reveal Part 2 tables';
+ $$('#lv-phase [data-phase]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.phase===L.phase));$('#lv-ccbtn').setAttribute('aria-pressed',L.cc);$('#lv-ccbtn').textContent=L.cc?'Part 2 table revealed':'4. Reveal Part 2 table';$('#lv-cbbtn').setAttribute('aria-pressed',L.cb);$('#lv-cbbtn').textContent=L.cb?'Class board revealed':'5. Reveal class board';
  $('#lv-n').textContent=`${n} of ${N}`;
  if(document.activeElement!==$('#lv-size'))$('#lv-size').value=N;$('#lv-setsize').disabled=n>0;$('#lv-sizemsg').textContent=n>0?'Class size is locked once cards are drawn (Reset session to change it).':`Deck of ${N}: ${S.sick} with MFS, crude RR ${f2(S.rr)}, OR ${f2(S.or)}, RR = 1.00 inside each all-nighter group.`;
  $('#lv-grid').innerHTML=P.map(p=>{const by=L.cards[p.id],nm=by?(L.subs[by]?.name||'student'):'';return `<div class="slot">${by?card(p,{rev:L.phase>=1,night:L.phase>=2},0):`<div class="card blank" role="img" aria-label="Card ${p.id}, not drawn"><div class="in"><div class="f"><b>${p.id}</b><span class="no">face<br>down</span></div></div></div>`}<small title="${esc(nm)}">${by?esc(nm):'&nbsp;'}</small></div>`}).join('');
@@ -733,7 +735,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t
  if(d.team){team=d.team;draw2();save()}
  if(d.sub)submit([d.sub],t);if(d.phase!==undefined&&L.edit&&L.code)setSession({phase:+d.phase});if(d.tab)toggleTab(d.tab);
  const a=d.act;const cm=classMode();if(a==='enrol'&&!cm){st1=1;draw1();save()}if(a==='reveal'){if(!cm)reveal1();else if(L.edit)setSession({phase:Math.max(1,L.phase)})}if(a==='reset1'){if(!cm){st1=0;draw1();save()}else if(L.edit)setSession({phase:0})}
- if(a==='antoggle'&&L.edit&&L.code)setSession({phase:L.phase>=2?1:2});if(a==='csv')downloadCSV();if(a==='setsize'&&L.edit&&L.code){const v=Math.round(+$('#lv-size').value);if(!(v>=NMIN&&v<=NMAX)){$('#lv-sizemsg').textContent='Choose a number from 16 to 80.'}else if(Object.keys(L.cards).length){$('#lv-sizemsg').textContent='Cards have been drawn. Reset the session first.'}else setSession({n:v})}
+ if(a==='cbtoggle'&&L.edit&&L.code)setSession({cb:!L.cb});if(a==='antoggle'&&L.edit&&L.code)setSession({phase:L.phase>=2?1:2});if(a==='csv')downloadCSV();if(a==='setsize'&&L.edit&&L.code){const v=Math.round(+$('#lv-size').value);if(!(v>=NMIN&&v<=NMAX)){$('#lv-sizemsg').textContent='Choose a number from 16 to 80.'}else if(Object.keys(L.cards).length){$('#lv-sizemsg').textContent='Cards have been drawn. Reset the session first.'}else setSession({n:v})}
  if(a==='cctoggle'&&L.edit)setSession({cc:!L.cc});
  if(a==='fillboard'){Object.keys(T).forEach(k=>board[k]=1);drawBoard();save()}
  if(a==='strat'){st4=1;draw4();save()}if(a==='reset4'){st4=0;draw4();save()}
